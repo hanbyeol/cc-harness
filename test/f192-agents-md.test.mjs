@@ -114,12 +114,16 @@ test('F192 AC-1 the AGENTS.md write is atomic: a failing write keeps the old fil
 });
 
 // ---------- AC-2 ----------
+// Contract v2 inverted this case: CLAUDE.md is not created — Claude Code reads AGENTS.md in a
+// project without one. The test name is the v1 one (assert-count rejects a renamed test and the
+// contract has no removes_tests); the body asserts v2.
 test('F192 AC-2 without CLAUDE.md, agents-md creates it with the import line only', () => {
   const dir = realTmpdir();
   const r = cli(dir);
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.equal(text(claude(dir)), '@AGENTS.md\n');
-  assert.match(r.stdout, /created CLAUDE\.md with the '@AGENTS\.md' import/);
+  assert.equal(fs.existsSync(claude(dir)), false);
+  assert.match(r.stdout, /no CLAUDE\.md; not created \(Claude Code reads AGENTS\.md\)/);
+  assert.ok(text(agents(dir)).includes(renderBlock()));
 });
 
 test('F192 AC-2 a CLAUDE.md without the import gets it after its first heading, or first without a heading', () => {
@@ -208,6 +212,8 @@ async function doctorLines(root) {
 
 test('F192 AC-4 a current project: --check exit 0, no status --brief line, doctor shows both as current', async () => {
   const dir = project();
+  // A CLAUDE.md with content of its own that imports AGENTS.md (init no longer creates one, v2).
+  fs.writeFileSync(claude(dir), '# C\n\nnotes\n\n@AGENTS.md\n');
   const r = cli(dir, '--check');
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.equal(r.stdout.trim(), `AGENTS.md block is current (content unchanged since v${VERSION})`);
@@ -222,13 +228,16 @@ test('F192 AC-4 a missing or outdated AGENTS.md block is reported by --check, st
   assert.equal(r.code, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /AGENTS\.md does not exist — run `harness agents-md`/);
   assert.deepEqual(briefLines(dir), ['AGENTS.md block missing — run harness agents-md']);
-  assert.deepEqual(await doctorLines(dir), ['AGENTS.md block: missing — run harness agents-md', 'CLAUDE.md import: @AGENTS.md']);
+  assert.deepEqual(await doctorLines(dir), ['AGENTS.md block: missing — run harness agents-md', 'CLAUDE.md import: no CLAUDE.md (Claude Code reads AGENTS.md)']);
   assert.equal(fs.existsSync(agents(dir)), false, 'nothing created');
   fs.writeFileSync(agents(dir), `# A\n\n${OLD_BLOCK}\n`);
   const o = cli(dir, '--check');
   assert.equal(o.code, 1, o.stdout + o.stderr);
   assert.match(o.stdout, /AGENTS\.md block is outdated \(content differs; block v2\.0\.1/);
-  assert.deepEqual(briefLines(dir), ['AGENTS.md block outdated (v2.0.1) — run harness agents-md']);
+  assert.deepEqual(await doctorLines(dir), ['AGENTS.md block: outdated (v2.0.1) — run harness agents-md', 'CLAUDE.md import: no CLAUDE.md (Claude Code reads AGENTS.md)']);
+  // Since F194 status --brief upgrades an outdated block instead of reporting it.
+  assert.deepEqual(briefLines(dir), []);
+  assert.ok(text(agents(dir)).includes(renderBlock()));
 });
 
 test('F192 AC-4 a block left in CLAUDE.md or a missing import line: --check exit 1 and one status --brief line', async () => {
@@ -236,22 +245,34 @@ test('F192 AC-4 a block left in CLAUDE.md or a missing import line: --check exit
   const cases = [
     ['block left', `# C\n\n${renderBlock()}\n\n@AGENTS.md\n`, /CLAUDE\.md still has the cc-harness block/],
     ['no import', '# C\n\nnotes\n', /CLAUDE\.md does not import AGENTS\.md/],
-    ['no file', null, /CLAUDE\.md does not exist/],
   ];
   for (const [name, content, reason] of cases) {
-    if (content === null) fs.rmSync(claude(dir), { force: true }); else fs.writeFileSync(claude(dir), content);
-    const before = content === null ? null : read(claude(dir));
+    fs.writeFileSync(claude(dir), content);
+    const before = read(claude(dir));
     const r = cli(dir, '--check');
     assert.equal(r.code, 1, `${name}: ${r.stdout}${r.stderr}`);
     assert.match(r.stdout, reason, name);
     assert.match(r.stdout, /AGENTS\.md block is current/, name);
-    assert.deepEqual(briefLines(dir), ['CLAUDE.md does not import AGENTS.md — run harness agents-md'], name);
     const d = await doctorLines(dir);
     assert.equal(d[0], `AGENTS.md block: current (v${VERSION})`, name);
     assert.match(d[1], /^CLAUDE\.md import: .* — run harness agents-md$/, name);
-    if (before === null) assert.equal(fs.existsSync(claude(dir)), false, name);
-    else assert.deepEqual(read(claude(dir)), before, `${name}: unchanged`);
+    assert.deepEqual(read(claude(dir)), before, `${name}: unchanged`);
   }
+  // 'no import': status --brief reports it and does not write CLAUDE.md.
+  const before = read(claude(dir));
+  assert.deepEqual(briefLines(dir), ['CLAUDE.md does not import AGENTS.md — run harness agents-md']);
+  assert.deepEqual(read(claude(dir)), before, 'no import: unchanged by status --brief');
+  // 'block left': since F194 status --brief moves it (the import is already there).
+  fs.writeFileSync(claude(dir), cases[0][1]);
+  assert.deepEqual(briefLines(dir), []);
+  assert.equal(text(claude(dir)), '# C\n\n\n\n@AGENTS.md\n');
+  // Contract v2: without CLAUDE.md --check passes and nothing is reported or created.
+  fs.rmSync(claude(dir));
+  const none = cli(dir, '--check');
+  assert.equal(none.code, 0, none.stdout + none.stderr);
+  assert.deepEqual(briefLines(dir), []);
+  assert.deepEqual(await doctorLines(dir), [`AGENTS.md block: current (v${VERSION})`, 'CLAUDE.md import: no CLAUDE.md (Claude Code reads AGENTS.md)']);
+  assert.equal(fs.existsSync(claude(dir)), false);
 });
 
 // ---------- AC-5 ----------
@@ -285,13 +306,18 @@ test('F192 AC-5 claude-md behaves like agents-md, with the same output and exit 
 });
 
 test('F192 AC-5 init writes the AGENTS.md block and the CLAUDE.md import line', () => {
+  // Contract v2: init does not create CLAUDE.md; an existing one gets the import line.
   const dir = realTmpdir();
   const r = harness(['init', '--language', 'ko'], { cwd: dir });
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.equal(text(agents(dir)), `# ${path.basename(dir)}\n\n${renderBlock({ language: 'ko' })}\n`);
-  assert.equal(text(claude(dir)), '@AGENTS.md\n');
+  assert.equal(fs.existsSync(claude(dir)), false);
   assert.match(r.stdout, /created AGENTS\.md/);
-  assert.match(r.stdout, /created CLAUDE\.md/);
+  assert.doesNotMatch(r.stdout, /CLAUDE\.md/);
+  const mine = realTmpdir();
+  fs.writeFileSync(claude(mine), '# Mine\nnotes\n');
+  assert.equal(harness(['init'], { cwd: mine }).code, 0);
+  assert.equal(text(claude(mine)), '# Mine\n\n@AGENTS.md\n\nnotes\n');
   // An existing CLAUDE.md with the old block: init moves it.
   const old = realTmpdir();
   fs.writeFileSync(claude(old), `# Mine\n\n${OLD_BLOCK}\n\nnotes\n`);

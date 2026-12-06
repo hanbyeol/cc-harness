@@ -40,7 +40,8 @@ const check = (dir) => harness(['agents-md', '--check'], { cwd: dir });
 function briefBlockLines(dir) {
   const r = harness(['status', '--brief'], { cwd: dir });
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  return r.stdout.split('\n').filter((l) => l.startsWith('AGENTS.md block'));
+  // Since F194 status --brief upgrades an outdated block ('upgraded AGENTS.md block …').
+  return r.stdout.split('\n').filter((l) => l.startsWith('AGENTS.md block') || l.startsWith('upgraded AGENTS.md block'));
 }
 
 // ---------- AC-1 ----------
@@ -77,8 +78,10 @@ test('F69 AC-2 an edited block is outdated with both versions, for an old and fo
     const r = check(dir);
     assert.equal(r.code, 1, r.stdout + r.stderr);
     assert.ok(r.stdout.startsWith(`AGENTS.md block is outdated (content differs; block v${version}, harness v${VERSION})`), r.stdout);
-    assert.deepEqual(briefBlockLines(dir), [`AGENTS.md block outdated (v${version}) — run harness agents-md`]);
-    assert.equal(text(dir), before, 'nothing written');
+    assert.equal(text(dir), before, '--check writes nothing');
+    // Since F194 the session-start hook rewrites the outdated block.
+    assert.deepEqual(briefBlockLines(dir), [`upgraded AGENTS.md block (v${version} → v${VERSION}) — commit the change`]);
+    assert.notEqual(text(dir), before, 'status --brief upgraded the block');
   }
 });
 
@@ -144,7 +147,7 @@ test('F69 AC-4 an unversioned (v1) block is outdated even with the current conte
   const r = check(dir);
   assert.equal(r.code, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /unversioned/);
-  assert.deepEqual(briefBlockLines(dir), ['AGENTS.md block outdated (v1, unversioned) — run harness agents-md']);
+  assert.deepEqual(briefBlockLines(dir), [`upgraded AGENTS.md block (unversioned → v${VERSION}) — commit the change`]);
   const w = harness(['agents-md'], { cwd: dir });
   assert.equal(w.code, 0, w.stdout + w.stderr);
   assert.ok(text(dir).includes(`<!-- cc-harness:begin v${VERSION} profile=sdlc -->`));

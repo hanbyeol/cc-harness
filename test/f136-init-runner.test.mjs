@@ -113,5 +113,6 @@ test('F136 ES-2 init warns when test is a regular file', () => {
   assert.ok(w, r.stderr);
   assert.equal(fs.readFileSync(path.join(d, 'test'), 'utf8'), 'file\n');
   assert.ok(fs.existsSync(path.join(d, '.harness', 'config.json')));
-  assert.ok(fs.existsSync(path.join(d, 'CLAUDE.md')));
+  // The rest of init still ran: since F192 v2 the block is in AGENTS.md and CLAUDE.md is not created.
+  assert.ok(fs.existsSync(path.join(d, 'AGENTS.md')));
 });

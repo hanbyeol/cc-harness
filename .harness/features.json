@@ -1593,7 +1593,8 @@
         "F192",
         "F193"
       ],
-      "status": "approved"
+      "status": "passed",
+      "eval_round": 2
     }
   ]
 }
