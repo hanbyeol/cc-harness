@@ -164,7 +164,7 @@ test('F97 AC-6 a template without the closing paragraph gets the section at the 
 
 const initDone = (dir, r) => {
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.match(r.stderr, /harness: warning: CLAUDE\.md not changed/);
+  assert.match(r.stderr, /harness: warning: AGENTS\.md and CLAUDE\.md not changed/);
   assert.ok(fs.existsSync(path.join(dir, '.harness', 'config.json')));
   assert.ok(fs.existsSync(path.join(dir, '.harness', 'features.json')));
 };

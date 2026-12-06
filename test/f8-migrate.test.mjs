@@ -168,8 +168,13 @@ test('F8 ES-2: unknown option exits 2 and writes nothing', () => {
 test('F8 AC-2: v1-only files are gone from the v2 tree', () => {
   // evals/ is back since F189 as a `claude plugin eval` suite; v1's eval files stay gone.
   const gone = ['scripts', 'docs/INVARIANTS.md', 'tests', 'init.sh', 'evals/acceptance-criteria.json', 'evals/calibration', 'config', 'progress',
-    'docs/DECISIONS', 'settings.json', 'profiles/iac.md', 'profiles/ops.md'];
+    'settings.json', 'profiles/iac.md', 'profiles/ops.md'];
   for (const p of gone) assert.equal(fs.existsSync(path.join(REPO, p)), false, p);
+  // docs/DECISIONS is back since F192 for v2 migration guides; v1's decision records stay gone.
+  const decisions = path.join(REPO, 'docs', 'DECISIONS');
+  for (const f of fs.existsSync(decisions) ? fs.readdirSync(decisions) : []) {
+    assert.ok(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$/.test(f) && f >= '2026-12-06', `docs/DECISIONS/${f} is not a v2 record`);
+  }
   // v1's templates/ (CLAUDE.md.tmpl, Makefiles, docs, progress) is gone; v2 keeps only the CLAUDE.md
   // block (F62) and its profile sections (F64).
   assert.deepEqual(fs.readdirSync(path.join(REPO, 'templates')).sort(), ['claude-block.md', 'profile-iac.md', 'profile-ops.md']);

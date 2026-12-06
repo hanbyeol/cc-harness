@@ -36,7 +36,8 @@ test('F134 AC-3: the static check on fixture strings', () => {
 
 test('F134 AC-4: builder.md names realTmpdir and the static check', () => {
   const doc = fs.readFileSync(path.join(REPO, 'CLAUDE.md'), 'utf8');
-  const tail = doc.slice(doc.indexOf('This block is managed by'));
+  // Since F192 the managed block is in AGENTS.md; CLAUDE.md imports it with '@AGENTS.md'.
+  const tail = doc.slice(doc.indexOf('\n@AGENTS.md\n'));
   assert.match(tail, /realTmpdir/);
   assert.match(tail, /realpathSync\.native/);
   assert.match(tail, /F134 AC-2/);

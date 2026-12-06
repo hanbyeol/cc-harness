@@ -15,6 +15,9 @@ const PROFILES = ['sdlc', 'iac', 'ops'];
 const DIMENSIONS = ['functionality', 'quality', 'security', 'errors', 'tests'];
 
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
+// AGENTS.md without the managed block `harness agents-md` writes into it (F192): the block comes
+// from templates/claude-block.md, the rest is the hand-written workflow document.
+const handWritten = (text) => text.replace(/\n*<!-- cc-harness:begin[^\n]*-->\n[\s\S]*?<!-- cc-harness:end -->\n?/, '\n');
 
 // Minimal frontmatter parser: `key: value` lines between the leading `---` fences.
 function splitFrontmatter(text) {
@@ -139,7 +142,7 @@ test('F7 AC-5 hooks: hooks.json has exactly one SessionStart hook running harnes
 
 test('F7 AC-6 references: every `harness <cmd>` in AGENTS.md and skill bodies is a real subcommand', () => {
   const known = binCommands();
-  const sources = [['AGENTS.md', read('AGENTS.md')],
+  const sources = [['AGENTS.md', handWritten(read('AGENTS.md'))],
     ...SKILLS.map((s) => [`skills/${s}`, splitFrontmatter(read(`skills/${s}/SKILL.md`)).body])];
   let seen = 0;
   for (const [where, text] of sources) {
@@ -160,7 +163,7 @@ test('F7 AC-6 references: the scanner rejects an unknown subcommand', () => {
 });
 
 test('F7 AC-7 size: AGENTS.md <= 150 lines and skill bodies total <= 600 lines', () => {
-  const agents = lineCount(read('AGENTS.md'));
+  const agents = lineCount(handWritten(read('AGENTS.md')));
   assert.ok(agents <= 150, `AGENTS.md has ${agents} lines`);
   const total = SKILLS.reduce((n, s) => n + lineCount(splitFrontmatter(read(`skills/${s}/SKILL.md`)).body), 0);
   assert.ok(total <= 600, `skill bodies total ${total} lines`);
