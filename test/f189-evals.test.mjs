@@ -191,8 +191,8 @@ test('F189 AC-5: docs/evals.md says how and when the suite runs, CLAUDE.md point
   assert.ok(!ci.includes('plugin eval'), 'CI runs the eval suite');
 
   const md = read(path.join(REPO, 'CLAUDE.md'));
-  // Since F192 the managed block is in AGENTS.md; CLAUDE.md imports it with '@AGENTS.md'.
-  const end = md.indexOf('\n@AGENTS.md\n');
+  // The package repository keeps its managed block in CLAUDE.md (F195).
+  const end = md.indexOf('<!-- cc-harness:end -->');
   assert.ok(end > 0, 'no managed block');
   const at = md.indexOf('## Running the core from this checkout');
   assert.ok(at > end, 'section moved into the managed block');

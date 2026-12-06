@@ -1,0 +1,39 @@
+{
+  "feature": "F195",
+  "round": 1,
+  "verdict": "pass",
+  "score": 8,
+  "scores": {
+    "functionality": 9,
+    "quality": 8,
+    "security": 9,
+    "errors": 9,
+    "tests": 9
+  },
+  "threshold": 7,
+  "security_tier": "standard",
+  "verify_pass": true,
+  "blocking": [],
+  "backlogged": [],
+  "independence": "cross-model",
+  "costUsd": 0.43470400000000003,
+  "contract_hash": "adf0bd4ada9682910eef4f05ee44e5e5726cce6ee69071a12f44d7e112e1405e",
+  "contract_round": 1,
+  "tree": "a3bbab50f43ae3ffbc826134fe873262b3ec1e7e",
+  "reviews": {
+    "evaluator": {
+      "scores": {
+        "functionality": 9,
+        "quality": 8,
+        "security": 9,
+        "errors": 9,
+        "tests": 9
+      },
+      "reasked": false,
+      "adapter": "claude",
+      "model": "claude-opus-5-5"
+    }
+  },
+  "at": "2026-12-06T13:11:31.407Z",
+  "origin": "eval"
+}
