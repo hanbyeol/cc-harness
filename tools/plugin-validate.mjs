@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 // F158: strict plugin validation for this repository. Runs `claude plugin validate . --strict
 // --json` (or reads a saved report with --report <file>) and passes when the report has no
-// errors and no advice, and its only warning is the known one about the repository's own
-// development CLAUDE.md at the plugin root. directory.findings (e.g. ICON_MISSING) are
+// errors and no advice, and its only warnings are the known ones: the repository's own
+// development CLAUDE.md at the plugin root, and (Claude Code 2.1.337+) the bin/ warning that
+// claude.ai refuses a plugin with files in bin/ — the core lives in bin/ and Claude Code loads
+// it; publishing to claude.ai is not a target. directory.findings (e.g. ICON_MISSING) are
 // ignored: the validator itself says they do not change the result.
-//   exit 0  only the known warning (or none)
+//   exit 0  only the known warnings (or none)
 //   exit 1  any other warning, error or advice; each is printed on stderr
 //   exit 2  the report cannot be read, or claude cannot be run
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const KNOWN = (w) => w && w.path === 'root' && typeof w.message === 'string'
-  && w.message.startsWith('CLAUDE.md at the plugin root is not loaded');
+const KNOWN = (w) => w && typeof w.message === 'string'
+  && ((w.path === 'root' && w.message.startsWith('CLAUDE.md at the plugin root is not loaded'))
+    || (w.path === 'bin' && w.message.startsWith('claude.ai refuses a plugin with files in its bin/ folder')));
 
 function fail(code, msg) {
   process.stderr.write(`plugin-validate: ${msg}\n`);
@@ -85,9 +88,9 @@ function main() {
   if (found === null) fail(2, "unreadable report (no 'contents' array)");
   if (found.length) {
     for (const p of found) process.stderr.write(`${p}\n`);
-    fail(1, `${found.length} problem(s) besides the known root CLAUDE.md warning`);
+    fail(1, `${found.length} problem(s) besides the known warnings (root CLAUDE.md, bin/ for claude.ai)`);
   }
-  process.stdout.write('plugin-validate: ok (only the known root CLAUDE.md warning)\n');
+  process.stdout.write('plugin-validate: ok (only the known warnings)\n');
 }
 
 main();
