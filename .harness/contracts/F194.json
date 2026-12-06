@@ -1,0 +1,72 @@
+{
+  "id": "F194",
+  "title": "AGENTS.md 로 통일하고 자동 업그레이드 — 플러그인(또는 npx 코어)이 새 버전이 되면 세션 시작 훅(harness status --brief)이 사람의 명령 없이 기존 설치를 올린다: CLAUDE.md 에 남은 이전 블록을 AGENTS.md 로 옮기고, 하네스가 만든 내용만 남은 CLAUDE.md 는 지워 AGENTS.md 하나만 남기며, 오래된 AGENTS.md 블록과 setup 이 설치한 .agents/skills 사본을 새 버전으로 바꾼다. 지금은 업그레이드마다 사용자가 harness agents-md·harness setup 을 직접 다시 실행해야 한다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "초기화된 프로젝트에서 AGENTS.md 블록이 오래됐으면(내용이 다름) harness status --brief 는 harness agents-md 와 같은 규칙으로 블록을 새로 쓰고 'upgraded AGENTS.md block (v<이전> → v<현재>) — commit the change' 한 줄을 내며 exit 0 이다. 다시 실행하면 그 줄이 없고 파일을 쓰지 않는다",
+      "check": "node test/t.mjs \"F194 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "CLAUDE.md 에 이전 관리 블록이 있으면 harness status --brief 는 그것을 AGENTS.md 로 옮기고 'moved the cc-harness block from CLAUDE.md to AGENTS.md — commit the change' 를 낸다. CLAUDE.md 에 사용자 내용이 있으면 블록 자리에 '@AGENTS.md' 를 둔다(F192 AC-3)",
+      "check": "node test/t.mjs \"F194 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "옮긴 뒤(또는 F192 가 만든) CLAUDE.md 가 하네스가 쓴 내용뿐이면 — 빈 줄, '# <디렉터리 이름>' 제목 한 줄, '@AGENTS.md' 줄만 — harness status --brief 와 harness agents-md 는 CLAUDE.md 를 지우고 'removed CLAUDE.md (only the @AGENTS.md import; Claude Code reads AGENTS.md)' 를 낸다. 다른 줄이 하나라도 있으면 지우지 않는다",
+      "check": "node test/t.mjs \"F194 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": ".agents/skills/.cc-harness.json 이 있으면 harness status --brief 는 harness setup 과 같은 소유 규칙으로 기록된 사본 중 패키지 skill 과 다른 것을 새 내용으로 바꾸고 'upgraded .agents/skills: N updated' 를 낸다. 사용자가 고친 사본은 그대로 두고 'kept <경로>: changed locally' 를 낸다. 기록 파일이 없으면 .agents/ 를 만들지 않는다",
+      "check": "node test/t.mjs \"F194 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "관리 블록이 어디에도 없으면 harness status --brief 는 업그레이드하지 않고 'AGENTS.md block missing — run harness agents-md' 만 내며 파일을 만들지 않는다. 같은 테스트에서 오래된 블록이 있는 프로젝트는 업그레이드된다",
+      "check": "node test/t.mjs \"F194 AC-5\"",
+      "new": true
+    },
+    {
+      "id": "AC-6",
+      "criterion": "docs/SPEC.md §4.1 과 docs/DECISIONS/2026-12-06-agents-md.md 가 자동 업그레이드(세션 시작 훅이 옮기고 지우고 올린다, 결과는 commit 할 것)와 CLAUDE.md 를 만들지 않는 것을 설명한다(문자열 'status --brief' 와 'removed CLAUDE.md' 포함)",
+      "check": "node test/t.mjs \"F194 AC-6\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "업그레이드를 할 수 없으면(AGENTS.md·CLAUDE.md 가 심볼릭 링크, 깨진 블록 표시, 쓰기 실패) harness status --brief 는 파일을 바꾸지 않고(쓰기 실패는 F192 ES-2 처럼 이어서 끝낼 수 있게) '<파일>: cannot upgrade (<이유>) — run harness agents-md' 한 줄을 내며 나머지 출력과 exit 0 은 그대로다",
+      "check": "node test/t.mjs \"F194 ES-1\"",
+      "new": true
+    },
+    {
+      "id": "ES-2",
+      "criterion": ".harness/config.json 이 없는(초기화되지 않은) 디렉터리에서 harness status --brief 는 AGENTS.md·CLAUDE.md·.agents/ 를 하나도 쓰지 않는다. CLAUDE.md 에 이전 블록이 있어도 그대로다",
+      "check": "node test/t.mjs \"F194 ES-2\"",
+      "new": true
+    }
+  ],
+  "out_of_scope": [
+    "사용자 홈의 CLAUDE.md·AGENTS.md",
+    "CLAUDE.md 의 사용자 내용을 AGENTS.md 로 옮기는 것",
+    "자동 commit — 바뀐 파일은 사용자가 commit 한다",
+    "Cursor 의 자동 업그레이드(Cursor 에는 세션 시작 훅을 설치하지 않는다 — harness setup cursor 를 다시 실행)",
+    "AGENTS.md 를 기본으로 읽지 않는 이전 Claude Code 버전 지원",
+    "templates/claude-block.md·lib/claudemd.mjs 의 이름 바꾸기"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-06T04:00:35.390Z",
+    "hash": "b3444ce63116b4feeddca96aac75609fb91ad164b928d22fcdef21d1b7a94eaa"
+  }
+}

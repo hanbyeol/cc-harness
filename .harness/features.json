@@ -566,7 +566,7 @@
       "depends_on": [
         "F61"
       ],
-      "status": "passed"
+      "status": "approved"
     },
     {
       "id": "F63",
@@ -1571,7 +1571,7 @@
       "title": "AGENTS.md holds the cc-harness managed block (harness agents-md); CLAUDE.md keeps only an @AGENTS.md import; old CLAUDE.md blocks are moved",
       "security_tier": "standard",
       "depends_on": [],
-      "status": "passed",
+      "status": "approved",
       "eval_round": 1
     },
     {
@@ -1583,6 +1583,16 @@
       ],
       "status": "passed",
       "eval_round": 1
+    },
+    {
+      "id": "F194",
+      "title": "AGENTS.md only, upgraded automatically: status --brief (SessionStart) moves an old CLAUDE.md block, removes a CLAUDE.md holding only the import, refreshes an outdated AGENTS.md block and setup-installed skill copies",
+      "security_tier": "standard",
+      "depends_on": [
+        "F192",
+        "F193"
+      ],
+      "status": "approved"
     }
   ]
 }

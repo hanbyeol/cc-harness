@@ -2,7 +2,7 @@
   "id": "F62",
   "title": "프로젝트 CLAUDE.md 관리 블록 — harness claude-md 로 생성·갱신, 버전 표시, 오래된 블록 알림",
   "security_tier": "standard",
-  "version": 2,
+  "version": 3,
   "acceptance_criteria": [
     {
       "id": "AC-1",
@@ -30,7 +30,7 @@
     },
     {
       "id": "AC-5",
-      "criterion": "harness status --brief 는 CLAUDE.md 블록이 없거나 오래됐으면 'CLAUDE.md block <missing|outdated (v…)> — run harness claude-md' 줄을 덧붙이고 파일은 바꾸지 않는다. harness doctor 는 블록 상태를 한 줄로 보여 준다",
+      "criterion": "harness status --brief 는 프로젝트에 관리 블록이 하나도 없으면(AGENTS.md·CLAUDE.md 모두) 'AGENTS.md block missing — run harness agents-md' 줄을 덧붙이고 파일을 만들지 않는다(블록이 있을 때의 자동 업그레이드는 F194). harness doctor 는 블록 상태를 한 줄로 보여 준다",
       "check": "node test/t.mjs \"F62 AC-5\"",
       "new": true
     },
@@ -87,7 +87,7 @@
   ],
   "approval": {
     "by": "hanbyeol@gmail.com",
-    "at": "2026-09-28T02:32:51.627Z",
-    "hash": "adb01adbf4a24366486456d540e350f089954866969d9a6e132c1fb8e0e8090a"
+    "at": "2026-12-06T04:00:35.390Z",
+    "hash": "a1b7515bc7435616ca9b075a8b6cd6863338aedc03d6da232932c98a8bb1015a"
   }
 }

@@ -1,8 +1,8 @@
 {
   "id": "F192",
-  "title": "관리 블록을 AGENTS.md 로 통합 — harness agents-md 가 cc-harness 관리 블록을 AGENTS.md(Codex·Cursor·Gemini·opencode 가 읽는 파일)에 쓰고, CLAUDE.md 에는 블록 대신 Claude Code import 한 줄 '@AGENTS.md' 만 둔다. 지금은 블록이 CLAUDE.md 에만 있어 Claude Code 밖의 CLI 는 워크플로 규칙을 받지 못한다. Claude Code 2.1.337 은 CLAUDE.md 가 있는 프로젝트에서 AGENTS.md 를 기본으로 읽지 않으므로 import 줄로 잇는다",
+  "title": "관리 블록을 AGENTS.md 로 통합 — harness agents-md 가 cc-harness 관리 블록을 AGENTS.md(Codex·Cursor·Gemini·opencode 가 읽는 파일)에 쓰고, CLAUDE.md 가 있으면 블록 대신 Claude Code import 한 줄 '@AGENTS.md' 만 두고, 없으면 만들지 않는다(v2). 지금은 블록이 CLAUDE.md 에만 있어 Claude Code 밖의 CLI 는 워크플로 규칙을 받지 못한다. Claude Code 2.1.337 은 CLAUDE.md 가 있는 프로젝트에서 AGENTS.md 를 기본으로 읽지 않으므로 import 줄로 잇는다",
   "security_tier": "standard",
-  "version": 1,
+  "version": 2,
   "acceptance_criteria": [
     {
       "id": "AC-1",
@@ -12,7 +12,7 @@
     },
     {
       "id": "AC-2",
-      "criterion": "harness agents-md 는 CLAUDE.md 에 '@AGENTS.md' 줄이 없으면 넣는다(첫 제목 줄 다음, 제목이 없으면 맨 앞, 파일이 없으면 그 줄만으로 만든다). 이미 있으면 CLAUDE.md 를 쓰지 않는다(바이트·수정 시각 그대로)",
+      "criterion": "harness agents-md 는 CLAUDE.md 가 있고 '@AGENTS.md' 줄이 없으면 넣는다(첫 제목 줄 다음, 제목이 없으면 맨 앞). 이미 있으면 CLAUDE.md 를 쓰지 않고(바이트·수정 시각 그대로), CLAUDE.md 가 없으면 만들지 않는다 — Claude Code 는 CLAUDE.md 가 없는 프로젝트에서 AGENTS.md 를 읽는다",
       "check": "node test/t.mjs \"F192 AC-2\"",
       "new": true
     },
@@ -24,13 +24,13 @@
     },
     {
       "id": "AC-4",
-      "criterion": "harness agents-md --check·harness doctor·harness status --brief 는 AGENTS.md 블록을 기준으로 판정·표시하고(예: 'AGENTS.md block missing — run harness agents-md'), CLAUDE.md 에 블록이 남아 있거나 '@AGENTS.md' 줄이 없으면 --check 는 exit 1, status --brief 는 'CLAUDE.md does not import AGENTS.md — run harness agents-md' 한 줄을 낸다",
+      "criterion": "harness agents-md --check 와 harness doctor 는 AGENTS.md 블록을 기준으로 판정·표시하고(예: 'AGENTS.md block missing — run harness agents-md'), CLAUDE.md 가 있는데 블록이 남아 있거나 '@AGENTS.md' 줄이 없으면 --check 는 exit 1 이다(status --brief 의 처리는 F194)",
       "check": "node test/t.mjs \"F192 AC-4\"",
       "new": true
     },
     {
       "id": "AC-5",
-      "criterion": "harness claude-md [--check] 는 harness agents-md [--check] 와 같은 동작·종료 코드이고 stderr 에 'claude-md is now agents-md' 를 낸다. harness init 은 AGENTS.md 블록과 CLAUDE.md 의 '@AGENTS.md' 줄을 쓴다",
+      "criterion": "harness claude-md [--check] 는 harness agents-md [--check] 와 같은 동작·종료 코드이고 stderr 에 'claude-md is now agents-md' 를 낸다. harness init 은 AGENTS.md 블록을 쓰고, CLAUDE.md 는 이미 있을 때만 '@AGENTS.md' 줄을 넣는다(만들지 않는다)",
       "check": "node test/t.mjs \"F192 AC-5\"",
       "new": true
     },
@@ -64,7 +64,7 @@
   ],
   "approval": {
     "by": "hanbyeol@gmail.com",
-    "at": "2026-12-06T01:46:59.208Z",
-    "hash": "588cde40f6e9ca01bb77cd951538c21783f9447df99760b5aabd9b94ec288f96"
+    "at": "2026-12-06T04:00:35.390Z",
+    "hash": "d3cc3b20458a85315c886cac3371b43398271cf502427b7e96a6c1a43df9eb67"
   }
 }
