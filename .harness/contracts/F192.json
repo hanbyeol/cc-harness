@@ -2,13 +2,14 @@
   "id": "F192",
   "title": "관리 블록을 AGENTS.md 로 통합 — harness agents-md 가 cc-harness 관리 블록을 AGENTS.md(Codex·Cursor·Gemini·opencode 가 읽는 파일)에 쓰고, CLAUDE.md 가 있으면 블록 대신 Claude Code import 한 줄 '@AGENTS.md' 만 두고, 없으면 만들지 않는다(v2). 지금은 블록이 CLAUDE.md 에만 있어 Claude Code 밖의 CLI 는 워크플로 규칙을 받지 못한다. Claude Code 2.1.337 은 CLAUDE.md 가 있는 프로젝트에서 AGENTS.md 를 기본으로 읽지 않으므로 import 줄로 잇는다",
   "security_tier": "standard",
-  "version": 2,
+  "version": 3,
   "acceptance_criteria": [
     {
       "id": "AC-1",
       "criterion": "harness agents-md 는 §4.1 의 블록 규칙(만들기·첫 제목 뒤 넣기·갱신·내용이 같으면 쓰지 않음, 블록 밖 바이트 보존, 원자적 쓰기)을 AGENTS.md 에 적용하고 created·inserted·updated·unchanged 를 'AGENTS.md' 로 보고한다",
       "check": "node test/t.mjs \"F192 AC-1\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v3: this behaviour already holds and passed in an earlier version of F192; it is kept as a regression guard"
     },
     {
       "id": "AC-2",
@@ -20,7 +21,8 @@
       "id": "AC-3",
       "criterion": "CLAUDE.md 에 이전 관리 블록(버전 표시 유무 무관)이 있으면 harness agents-md 는 그 블록을 CLAUDE.md 에서 지우고 그 자리에 '@AGENTS.md' 줄을 두며(이미 다른 곳에 있으면 줄 없이 지움) 블록 밖 바이트는 그대로 두고, 'moved the cc-harness block from CLAUDE.md to AGENTS.md' 를 출력한다",
       "check": "node test/t.mjs \"F192 AC-3\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v3: this behaviour already holds and passed in an earlier version of F192; it is kept as a regression guard"
     },
     {
       "id": "AC-4",
@@ -38,7 +40,8 @@
       "id": "AC-6",
       "criterion": "docs/SPEC.md §4.1 이 AGENTS.md 블록과 CLAUDE.md import 를 설명하고, docs/DECISIONS/ 아래 마이그레이션 안내(기존 프로젝트는 harness agents-md 한 번 실행)가 있으며 harness help 에 agents-md 가 있다",
       "check": "node test/t.mjs \"F192 AC-6\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v3: this behaviour already holds and passed in an earlier version of F192; it is kept as a regression guard"
     }
   ],
   "security_criteria": [],
@@ -47,13 +50,15 @@
       "id": "ES-1",
       "criterion": "AGENTS.md 나 CLAUDE.md 가 심볼릭 링크이거나 둘 중 하나의 블록 표시가 깨졌으면(end 없음·둘 이상) harness agents-md 는 exit 2 이고 메시지에 파일 이름이 나오며 두 파일 모두 바이트 그대로다",
       "check": "node test/t.mjs \"F192 ES-1\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v3: this behaviour already holds and passed in an earlier version of F192; it is kept as a regression guard"
     },
     {
       "id": "ES-2",
       "criterion": "CLAUDE.md 쓰기가 실패하면(읽기 전용 디렉터리 등) exit 2 이고, 이미 블록을 옮겨 쓴 AGENTS.md 는 남되 CLAUDE.md 는 원래 바이트 그대로라 다시 실행하면 이어서 끝난다",
       "check": "node test/t.mjs \"F192 ES-2\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v3: this behaviour already holds and passed in an earlier version of F192; it is kept as a regression guard"
     }
   ],
   "out_of_scope": [
@@ -64,7 +69,7 @@
   ],
   "approval": {
     "by": "hanbyeol@gmail.com",
-    "at": "2026-12-06T04:00:35.390Z",
-    "hash": "d3cc3b20458a85315c886cac3371b43398271cf502427b7e96a6c1a43df9eb67"
+    "at": "2026-12-06T04:59:44.888Z",
+    "hash": "9c77137d5b7cb8b2d9d2ea8a27730f607fccf5fdba27577dd1dc1d34dbb35543"
   }
 }
