@@ -1,0 +1,57 @@
+{
+  "id": "F195",
+  "title": "cc-harness 패키지 저장소 자신의 예외 — 이 저장소의 AGENTS.md 는 Gemini 확장·Codex·Cursor 사용자에게 배포되는 워크플로 문서 그 자체라 관리 블록을 넣으면 규칙이 두 번 들어가고 '## Language' 절이 겹친다. 프로젝트가 cc-harness 패키지 자신이면(루트 package.json 의 name 이 'cc-harness' 이고 templates/claude-block.md 가 있으면) 관리 블록은 F192 이전처럼 CLAUDE.md 에 두고 AGENTS.md 에는 두지 않는다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "패키지 저장소에서 harness agents-md 는 관리 블록을 CLAUDE.md 에 쓰고(§4.1 블록 규칙, 'CLAUDE.md' 로 보고) AGENTS.md 에 블록이 있으면 지우며(블록 밖 바이트 보존) CLAUDE.md 에 '@AGENTS.md' 줄을 넣지 않고 CLAUDE.md 를 지우지 않는다",
+      "check": "node test/t.mjs \"F195 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "패키지 저장소에서 harness agents-md --check·harness doctor·harness status --brief 는 CLAUDE.md 블록으로 판정한다: 최신이면 --check exit 0 이고 status --brief 는 블록 줄을 내지 않는다. 오래된 CLAUDE.md 블록은 status --brief 가 CLAUDE.md 안에서 업그레이드하고 'upgraded CLAUDE.md block' 을 내며 AGENTS.md 로 옮기지 않는다",
+      "check": "node test/t.mjs \"F195 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "이 저장소의 AGENTS.md 에 '<!-- cc-harness:begin' 표시가 없고 '## Language' 머리가 한 번만 있으며, CLAUDE.md 에 현재 템플릿과 같은 관리 블록이 있고 이 저장소에서 harness agents-md --check 가 exit 0 이다",
+      "check": "node test/t.mjs \"F195 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "package.json 의 name 이 'cc-harness' 여도 templates/claude-block.md 가 없거나, 그 파일이 있어도 name 이 다른 프로젝트는 F192·F194 그대로 AGENTS.md 에 블록을 쓴다(같은 테스트에서 패키지 저장소는 CLAUDE.md 에 쓴다)",
+      "check": "node test/t.mjs \"F195 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "docs/SPEC.md §4.1 이 패키지 저장소 예외(판정 조건, 블록 위치 CLAUDE.md, AGENTS.md 에 블록 없음)를 설명한다(문자열 'templates/claude-block.md' 와 'package.json' 포함)",
+      "check": "node test/t.mjs \"F195 AC-5\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "루트 package.json 이 JSON 으로 읽히지 않으면 패키지 저장소가 아닌 것으로 보고(AGENTS.md 에 블록) 스택 트레이스 없이 동작하며 exit 0 이다",
+      "check": "node test/t.mjs \"F195 ES-1\"",
+      "new": true
+    }
+  ],
+  "out_of_scope": [
+    "harness setup 을 패키지 저장소에서 실행하는 경우",
+    "config 키로 블록 위치를 고르게 하는 것",
+    "다른 저장소의 AGENTS.md 가 배포용 문서인지 판정하는 것"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-06T08:27:49.811Z",
+    "hash": "adf0bd4ada9682910eef4f05ee44e5e5726cce6ee69071a12f44d7e112e1405e"
+  }
+}

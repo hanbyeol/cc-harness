@@ -1595,6 +1595,15 @@
       ],
       "status": "passed",
       "eval_round": 2
+    },
+    {
+      "id": "F195",
+      "title": "the cc-harness package repository keeps the managed block in CLAUDE.md; its shipped AGENTS.md has no block",
+      "security_tier": "standard",
+      "depends_on": [
+        "F194"
+      ],
+      "status": "approved"
     }
   ]
 }
