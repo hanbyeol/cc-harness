@@ -79,10 +79,10 @@ test('F73 AC-5 iac and ops blocks have the same section in the same place; the p
 
 // ---------- AC-6 ----------
 test('F73 AC-6 this repository CLAUDE.md block matches the new template', () => {
-  // The block is in AGENTS.md since F192; CLAUDE.md imports it.
-  const buf = fs.readFileSync(path.join(REPO, 'AGENTS.md'));
+  // The package repository keeps its block in CLAUDE.md (F195).
+  const buf = fs.readFileSync(path.join(REPO, 'CLAUDE.md'));
   const found = findBlock(buf);
-  assert.ok(found, 'AGENTS.md has a cc-harness block');
+  assert.ok(found, 'CLAUDE.md has a cc-harness block');
   assert.equal(blockStatus(REPO).state, 'current', blockStatus(REPO).reason);
   assert.ok(buf.toString('utf8').includes(`\n${HEADING}\n`));
   const r = harness(['agents-md', '--check'], { cwd: REPO });

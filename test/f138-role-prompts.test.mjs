@@ -56,7 +56,7 @@ test('F138 AC-4: builder.md has no project-specific test guidance; CLAUDE.md has
     assert.ok(!doc.includes(w), w);
   }
   const claudeMd = read('CLAUDE.md');
-  const tail = claudeMd.slice(claudeMd.indexOf('\n@AGENTS.md\n')); // the block is in AGENTS.md since F192
+  const tail = claudeMd.slice(claudeMd.indexOf('This block is managed by')); // the block is in CLAUDE.md here (F195)
   assert.match(tail, /realTmpdir/);
   assert.match(tail, /realpathSync\.native/);
   assert.match(tail, /F134 AC-2/);

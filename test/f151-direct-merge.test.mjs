@@ -82,8 +82,8 @@ test('F151 AC-5 README and SPEC describe the agent merging after the verdict', (
 test('F151 AC-6 the repository CLAUDE.md block matches the template', () => {
   const s = blockStatus(REPO);
   assert.equal(s.state, 'current', s.reason);
-  // current against the new template, i.e. the repository's own block carries the rule (in AGENTS.md since F192)
-  assert.match(read('AGENTS.md').slice(read('AGENTS.md').indexOf('<!-- cc-harness:begin')), /no pull request/);
+  // current against the new template, i.e. the repository's own block carries the rule (in CLAUDE.md, F195)
+  assert.match(read('CLAUDE.md').slice(read('CLAUDE.md').indexOf('<!-- cc-harness:begin')), /no pull request/);
 });
 
 test('F151 SC-1 Prohibited still forbids merging before the verdict and force-pushing protected branches', () => {
