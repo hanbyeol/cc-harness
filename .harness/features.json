@@ -1565,6 +1565,22 @@
       ],
       "status": "passed",
       "eval_round": 2
+    },
+    {
+      "id": "F192",
+      "title": "AGENTS.md holds the cc-harness managed block (harness agents-md); CLAUDE.md keeps only an @AGENTS.md import; old CLAUDE.md blocks are moved",
+      "security_tier": "standard",
+      "depends_on": [],
+      "status": "approved"
+    },
+    {
+      "id": "F193",
+      "title": "harness setup codex|cursor installs the shared skills (.agents/skills/), the AGENTS.md block and a Codex SessionStart hook; build/auto skills work without a subagent tool",
+      "security_tier": "standard",
+      "depends_on": [
+        "F192"
+      ],
+      "status": "approved"
     }
   ]
 }

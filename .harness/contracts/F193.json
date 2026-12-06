@@ -1,0 +1,72 @@
+{
+  "id": "F193",
+  "title": "harness setup codex|cursor — Claude Code 플러그인 없이도 Codex CLI 와 Cursor 가 같은 워크플로를 쓰게, 프로젝트에 공통 skill(.agents/skills/, 두 도구가 모두 읽는 위치)과 AGENTS.md 관리 블록(F192), Codex SessionStart 훅을 설치한다. 지금은 README 가 'skills/ 를 손으로 복사하라'고만 해서 사본이 낡고, build·auto skill 이 Claude 전용 subagent 도구를 전제한다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "harness setup codex 와 harness setup cursor 는 각각 이 패키지 skills/ 의 모든 skill 을 프로젝트의 .agents/skills/<name>/SKILL.md 로 바이트 그대로 복사하고, 쓴 파일과 sha256 을 .agents/skills/.cc-harness.json 에 기록하며, harness agents-md 와 같은 AGENTS.md 블록을 쓰고 exit 0 이다",
+      "check": "node test/t.mjs \"F193 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "harness setup codex 는 .codex/hooks.json 의 SessionStart 에 'npx --yes github:hanbyeol/cc-harness status --brief' 명령 훅 하나를 넣는다. 파일이 이미 있으면 JSON 으로 읽어 다른 훅은 그대로 두고 이 항목만 더한다. setup cursor 는 .codex/ 를 만들지 않는다",
+      "check": "node test/t.mjs \"F193 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "같은 setup 을 두 번 실행하면 두 번째는 쓴 파일이 하나도 바뀌지 않고(내용 동일) 'unchanged' 를 출력하며 exit 0 이다. 패키지 skill 이 바뀐 뒤(기록된 sha256 과 디스크가 같은 사본) 다시 실행하면 그 사본을 새 내용으로 바꾼다",
+      "check": "node test/t.mjs \"F193 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "skills/build/SKILL.md 와 skills/auto/SKILL.md 는 subagent 도구가 없는 CLI(Codex·Cursor)에서는 builder 를 띄우지 않고 이 세션에서 build skill 대로 만든 뒤 harness verify·harness eval 로 판정받으라는 문단을 담는다(문자열 'no subagent tool' 포함)",
+      "check": "node test/t.mjs \"F193 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "docs/SPEC.md 에 setup 명령(쓰는 파일, 소유 판정, 훅)을 적고 README 의 'Codex CLI 및 기타 도구' 절이 수동 복사 대신 'harness setup codex' 와 'harness setup cursor' 를 안내한다. harness help 출력에 setup 이 있다",
+      "check": "node test/t.mjs \"F193 AC-5\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "인자가 없거나 codex·cursor 가 아니면(예: setup vim) exit 2 이고 stderr 에 usage 가 나오며 파일을 하나도 쓰지 않는다",
+      "check": "node test/t.mjs \"F193 ES-1\"",
+      "new": true
+    },
+    {
+      "id": "ES-2",
+      "criterion": "기록된 sha256 과 다른(사용자가 고친) 사본이나 기록에 없는데 이미 있는 .agents/skills/<name>/SKILL.md 는 덮어쓰지 않고 stderr 에 'kept <경로>: changed locally' 를 내며, 나머지는 설치하고 exit 0 이다",
+      "check": "node test/t.mjs \"F193 ES-2\"",
+      "new": true
+    },
+    {
+      "id": "ES-3",
+      "criterion": ".codex/hooks.json 이 JSON 으로 읽히지 않으면 setup codex 는 그 파일을 바꾸지 않고 exit 1 이며 stderr 에 'not valid JSON' 과 경로가 나온다",
+      "check": "node test/t.mjs \"F193 ES-3\"",
+      "new": true
+    }
+  ],
+  "out_of_scope": [
+    "Cursor CLI(cursor-agent) headless 어댑터 — 이 기계의 cursor-agent 2025.09 는 로그인되지 않았고 읽기 전용 모드 플래그가 없어 실측할 수 없다. 별도 계약",
+    "codex 어댑터 플래그 실측(codex 미설치) — 별도 계약",
+    "Cursor 훅(.cursor/hooks.json sessionStart 는 문맥 주입이 확인되지 않음), Codex 훅의 trust·feature flag 설정",
+    "builder·evaluator 역할 프롬프트를 .cursor/agents·.codex/agents 에 설치하는 것 — 판정은 코어 어댑터가 한다",
+    "사용자 홈(~/.codex, ~/.cursor) 등 저장소 밖에 쓰는 것",
+    "setup claude·setup gemini (플러그인·확장이 이미 있다)"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-06T01:46:59.208Z",
+    "hash": "a5470cc4034dd24622ed49e5b64b5ca8a753db44dec7f74ca39a89cdbb2d161e"
+  }
+}

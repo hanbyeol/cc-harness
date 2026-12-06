@@ -1,0 +1,70 @@
+{
+  "id": "F192",
+  "title": "관리 블록을 AGENTS.md 로 통합 — harness agents-md 가 cc-harness 관리 블록을 AGENTS.md(Codex·Cursor·Gemini·opencode 가 읽는 파일)에 쓰고, CLAUDE.md 에는 블록 대신 Claude Code import 한 줄 '@AGENTS.md' 만 둔다. 지금은 블록이 CLAUDE.md 에만 있어 Claude Code 밖의 CLI 는 워크플로 규칙을 받지 못한다. Claude Code 2.1.337 은 CLAUDE.md 가 있는 프로젝트에서 AGENTS.md 를 기본으로 읽지 않으므로 import 줄로 잇는다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "harness agents-md 는 §4.1 의 블록 규칙(만들기·첫 제목 뒤 넣기·갱신·내용이 같으면 쓰지 않음, 블록 밖 바이트 보존, 원자적 쓰기)을 AGENTS.md 에 적용하고 created·inserted·updated·unchanged 를 'AGENTS.md' 로 보고한다",
+      "check": "node test/t.mjs \"F192 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "harness agents-md 는 CLAUDE.md 에 '@AGENTS.md' 줄이 없으면 넣는다(첫 제목 줄 다음, 제목이 없으면 맨 앞, 파일이 없으면 그 줄만으로 만든다). 이미 있으면 CLAUDE.md 를 쓰지 않는다(바이트·수정 시각 그대로)",
+      "check": "node test/t.mjs \"F192 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "CLAUDE.md 에 이전 관리 블록(버전 표시 유무 무관)이 있으면 harness agents-md 는 그 블록을 CLAUDE.md 에서 지우고 그 자리에 '@AGENTS.md' 줄을 두며(이미 다른 곳에 있으면 줄 없이 지움) 블록 밖 바이트는 그대로 두고, 'moved the cc-harness block from CLAUDE.md to AGENTS.md' 를 출력한다",
+      "check": "node test/t.mjs \"F192 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "harness agents-md --check·harness doctor·harness status --brief 는 AGENTS.md 블록을 기준으로 판정·표시하고(예: 'AGENTS.md block missing — run harness agents-md'), CLAUDE.md 에 블록이 남아 있거나 '@AGENTS.md' 줄이 없으면 --check 는 exit 1, status --brief 는 'CLAUDE.md does not import AGENTS.md — run harness agents-md' 한 줄을 낸다",
+      "check": "node test/t.mjs \"F192 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "harness claude-md [--check] 는 harness agents-md [--check] 와 같은 동작·종료 코드이고 stderr 에 'claude-md is now agents-md' 를 낸다. harness init 은 AGENTS.md 블록과 CLAUDE.md 의 '@AGENTS.md' 줄을 쓴다",
+      "check": "node test/t.mjs \"F192 AC-5\"",
+      "new": true
+    },
+    {
+      "id": "AC-6",
+      "criterion": "docs/SPEC.md §4.1 이 AGENTS.md 블록과 CLAUDE.md import 를 설명하고, docs/DECISIONS/ 아래 마이그레이션 안내(기존 프로젝트는 harness agents-md 한 번 실행)가 있으며 harness help 에 agents-md 가 있다",
+      "check": "node test/t.mjs \"F192 AC-6\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "AGENTS.md 나 CLAUDE.md 가 심볼릭 링크이거나 둘 중 하나의 블록 표시가 깨졌으면(end 없음·둘 이상) harness agents-md 는 exit 2 이고 메시지에 파일 이름이 나오며 두 파일 모두 바이트 그대로다",
+      "check": "node test/t.mjs \"F192 ES-1\"",
+      "new": true
+    },
+    {
+      "id": "ES-2",
+      "criterion": "CLAUDE.md 쓰기가 실패하면(읽기 전용 디렉터리 등) exit 2 이고, 이미 블록을 옮겨 쓴 AGENTS.md 는 남되 CLAUDE.md 는 원래 바이트 그대로라 다시 실행하면 이어서 끝난다",
+      "check": "node test/t.mjs \"F192 ES-2\"",
+      "new": true
+    }
+  ],
+  "out_of_scope": [
+    "Claude Code 설정 instructionFiles 로 AGENTS.md 를 읽게 하는 것 — import 줄이 버전과 상관없이 동작한다",
+    "사용자 홈의 CLAUDE.md·AGENTS.md",
+    "CLAUDE.md 의 블록 밖 내용을 AGENTS.md 로 옮기는 것",
+    "Codex·Cursor 용 skill·훅 설치(F193)"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-06T01:46:59.208Z",
+    "hash": "588cde40f6e9ca01bb77cd951538c21783f9447df99760b5aabd9b94ec288f96"
+  }
+}
