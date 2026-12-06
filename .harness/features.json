@@ -1593,8 +1593,8 @@
         "F192",
         "F193"
       ],
-      "status": "in_progress",
-      "eval_round": 1
+      "status": "passed",
+      "eval_round": 2
     }
   ]
 }
