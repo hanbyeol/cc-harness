@@ -127,3 +127,12 @@ test('F158 ES-3: an unreadable report or a missing claude exits 2', () => {
   assert.equal(noClaude.status, 2, noClaude.stderr);
   assert.match(noClaude.stderr, /plugin-validate: claude not found/);
 });
+
+test('F158 fix: the claude.ai bin/ warning (Claude Code 2.1.337) is known only on path bin', () => {
+  const BIN_WARNING = { path: 'bin', code: null, message: 'claude.ai refuses a plugin with files in its bin/ folder, though Claude Code loads it. To publish there, move the files to another folder and run them by path.' };
+  const ok = withReport(report({ contents: [{ file: '/r/CLAUDE.md', errors: [], warnings: [KNOWN_WARNING] }, { file: '/r/bin', errors: [], warnings: [BIN_WARNING] }] }));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /plugin-validate: ok/);
+  const moved = withReport(report({ contents: [{ file: '/r/x', errors: [], warnings: [{ ...BIN_WARNING, path: 'skills' }] }] }));
+  assert.equal(moved.status, 1);
+});
