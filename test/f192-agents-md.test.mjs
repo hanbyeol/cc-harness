@@ -115,9 +115,8 @@ test('F192 AC-1 the AGENTS.md write is atomic: a failing write keeps the old fil
 
 // ---------- AC-2 ----------
 // Contract v2 inverted this case: CLAUDE.md is not created — Claude Code reads AGENTS.md in a
-// project without one. The test name is the v1 one (assert-count rejects a renamed test and the
-// contract has no removes_tests); the body asserts v2.
-test('F192 AC-2 without CLAUDE.md, agents-md creates it with the import line only', () => {
+// project without one.
+test('F192 AC-2 without CLAUDE.md, agents-md does not create it', () => {
   const dir = realTmpdir();
   const r = cli(dir);
   assert.equal(r.code, 0, r.stdout + r.stderr);

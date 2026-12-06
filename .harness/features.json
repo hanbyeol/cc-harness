@@ -1611,7 +1611,8 @@
       "title": "rename three tests whose names describe the behaviour before F62 v4 / F192 v3 / F194",
       "security_tier": "standard",
       "depends_on": [],
-      "status": "approved"
+      "status": "passed",
+      "eval_round": 1
     }
   ]
 }
