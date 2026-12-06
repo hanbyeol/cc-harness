@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { harness } from './helpers.mjs';
 import { git, gitRepo, writeFiles, commitAll } from './gitfixture.mjs';
 import { resolveConfig } from '../lib/config.mjs';
@@ -429,4 +430,30 @@ test('F3 SC-1 redirected background: a leftover child that released the pipes is
   }
   if (!gone) process.kill(pid, 'SIGKILL');
   assert.equal(gone, true, `background child ${pid} survived runCommand`);
+});
+
+// A `git worktree prune` after the base worktree is removed races with another verify's
+// `git worktree add` (harness run verifies in parallel): prune deletes the registration the
+// add is still writing ("could not open .../worktrees/<name>/locked", F91 AC-3 on Windows CI).
+// `worktree remove --force` already unregisters the base worktree, so prune runs only when
+// a remove failed. The PATH wrapper that logs git calls is POSIX only: spawn without a shell
+// does not run a git.cmd on Windows.
+test('F3 fix: verify cleanup does not run git worktree prune when the base worktree was removed', async () => {
+  if (process.platform === 'win32') return;
+  const dir = fixture();
+  const real = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(real, 'git on PATH');
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-gitlog-'));
+  const log = path.join(bin, 'git.log');
+  fs.writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${log}'\nexec '${real}' "$@"\n`, { mode: 0o755 });
+  const saved = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${saved}`;
+  let r;
+  try { r = await run(dir); } finally { process.env.PATH = saved; }
+  assert.equal(r.pass, true, JSON.stringify(r, null, 2));
+  const calls = fs.readFileSync(log, 'utf8');
+  assert.match(calls, /worktree add --detach/, 'a base worktree was made');
+  assert.match(calls, /worktree remove --force/, 'and removed');
+  assert.doesNotMatch(calls, /worktree prune/, calls);
+  assert.equal(worktreeCount(dir), 1, 'no registration left behind');
 });
