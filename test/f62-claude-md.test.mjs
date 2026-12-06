@@ -161,7 +161,7 @@ function brief(dir) {
   return r.stdout.replace(/\n$/, '').split('\n');
 }
 
-test('F62 AC-5 status --brief reports a missing CLAUDE.md block and does not create the file', () => {
+test('F62 AC-5 status --brief reports a missing block and creates no file', () => {
   const dir = project();
   fs.rmSync(file(dir));
   assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block missing — run harness agents-md']);
@@ -173,9 +173,7 @@ test('F62 AC-5 status --brief reports a missing CLAUDE.md block and does not cre
 
 // Contract v3: without a block anywhere (AGENTS.md or CLAUDE.md) status --brief writes no file;
 // a block that is there is upgraded automatically (F194) instead of being reported as outdated.
-// The test name is the v2 one (assert-count rejects a renamed test and the contract has no
-// removes_tests); the body asserts v3.
-test('F62 AC-5 status --brief reports an outdated block with its version and does not change it', () => {
+test('F62 AC-5 status --brief upgrades an outdated block and reports its version', () => {
   const dir = project();
   fs.rmSync(file(dir));
   const claude = path.join(dir, 'CLAUDE.md');
