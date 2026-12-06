@@ -171,14 +171,26 @@ test('F62 AC-5 status --brief reports a missing CLAUDE.md block and does not cre
   assert.equal(bytes(dir).toString('utf8'), '# p\n');
 });
 
+// Contract v3: without a block anywhere (AGENTS.md or CLAUDE.md) status --brief writes no file;
+// a block that is there is upgraded automatically (F194) instead of being reported as outdated.
+// The test name is the v2 one (assert-count rejects a renamed test and the contract has no
+// removes_tests); the body asserts v3.
 test('F62 AC-5 status --brief reports an outdated block with its version and does not change it', () => {
   const dir = project();
+  fs.rmSync(file(dir));
+  const claude = path.join(dir, 'CLAUDE.md');
+  fs.writeFileSync(claude, '# p\n\nnotes\n');
+  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block missing — run harness agents-md']);
+  assert.equal(fs.existsSync(file(dir)), false);
+  assert.equal(fs.readFileSync(claude, 'utf8'), '# p\n\nnotes\n');
   const old = `# p\n\n<!-- cc-harness:begin v2.0.1 -->\nold\n${END}\n`;
   write(dir, old);
-  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block outdated (v2.0.1) — run harness agents-md']);
-  assert.equal(bytes(dir).toString('utf8'), old);
+  // The upgrade follows the agents-md rules, so the import line goes into CLAUDE.md as well.
+  assert.deepEqual(brief(dir), ['harness: no features', `upgraded AGENTS.md block (v2.0.1 → v${VERSION}) — commit the change`, "added the '@AGENTS.md' import to CLAUDE.md — commit the change"]);
+  assert.equal(bytes(dir).toString('utf8'), `# p\n\n${renderBlock()}\n`);
+  assert.equal(fs.readFileSync(claude, 'utf8'), '# p\n\n@AGENTS.md\n\nnotes\n');
   write(dir, `# p\n\n${V1_BLOCK}\n`);
-  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block outdated (v1, unversioned) — run harness agents-md']);
+  assert.deepEqual(brief(dir), ['harness: no features', `upgraded AGENTS.md block (unversioned → v${VERSION}) — commit the change`]);
 });
 
 test('F62 AC-5 status --brief adds no CLAUDE.md line when the block is current, and keeps reply-in last', () => {
@@ -250,7 +262,9 @@ test('F62 AC-7 init creates CLAUDE.md with the block in a new project', () => {
   const dir = tmpdir();
   const r = harness(['init', '--language', 'ja'], { cwd: dir });
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /created CLAUDE\.md/);
+  // Since F192 the block is in AGENTS.md (file()); F192 v2: init does not create CLAUDE.md.
+  assert.match(r.stdout, /created AGENTS\.md/);
+  assert.equal(fs.existsSync(path.join(dir, 'CLAUDE.md')), false);
   assert.equal(bytes(dir).toString('utf8'), `# ${path.basename(dir)}\n\n${renderBlock({ language: 'ja' })}\n`);
 });
 

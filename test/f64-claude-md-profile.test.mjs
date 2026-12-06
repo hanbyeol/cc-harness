@@ -156,8 +156,9 @@ test('F64 AC-4 a block for another profile is outdated for --check and status --
   assert.equal(text(dir), before, '--check changes nothing');
   const b = harness(['status', '--brief'], { cwd: dir });
   assert.equal(b.code, 0, b.stdout + b.stderr);
-  assert.ok(b.stdout.split('\n').some((l) => /^AGENTS\.md block outdated .*— run harness agents-md$/.test(l)), b.stdout);
-  assert.equal(text(dir), before, 'status --brief changes nothing');
+  // Since F194 the session-start hook upgrades the block instead of reporting it.
+  assert.ok(b.stdout.split('\n').some((l) => /^upgraded AGENTS\.md block .*— commit the change$/.test(l)), b.stdout);
+  assert.notEqual(text(dir), before, 'status --brief rewrote the block for the config profile');
   assert.equal(harness(['agents-md'], { cwd: dir }).code, 0);
   const ok = harness(['agents-md', '--check'], { cwd: dir });
   assert.equal(ok.code, 0, ok.stdout + ok.stderr);
