@@ -28,6 +28,7 @@ const COMMANDS = {
   doctor: ['detect installed CLIs and check adapter flags', false],
   'agents-md': ['write the cc-harness block into AGENTS.md and import it from CLAUDE.md (--check: report only)', false],
   'claude-md': ['former name of agents-md (same behaviour)', false],
+  setup: ['install the skills, the AGENTS.md block and (codex) a SessionStart hook for Codex CLI or Cursor', false],
   worktree: ['add a worktree in .harness/wt, list worktrees, prune merged clean ones', true],
   'guard-worktree': ['PreToolUse hook: deny git worktree add outside the repository', false],
   'auto-allow': ['PreToolUse hook: allow one harness core command without a prompt', false],

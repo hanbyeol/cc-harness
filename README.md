@@ -22,7 +22,7 @@ v2는 v1을 처음부터 다시 쓴 버전입니다. 설계 근거는 `docs/brai
 | 상태 | 대상 프로젝트의 `.harness/` (git 추적) — config · features · contracts · verdicts · backlog · deployments · runs · events |
 
 코어 명령: `harness init`, `harness lint-contract`, `harness approve`, `harness verify`, `harness eval`, `harness merge-check`(passed 기능을 merge 하기 전에 지금 tree 가 eval 이 판정한 tree 인지 확인, SPEC §7.9), `harness ci`(push 한 커밋의 GitHub Actions 결과 — exit 0 성공·1 실패·3 대기, `--wait` 로 끝날 때까지 기다림, SPEC §8.14),
-`harness run`, `harness status`, `harness stats`, `harness events`(`.harness/events/` 기록 조회, `--stage`·`--feature`·`--since`, SPEC §2 — 평가 단계의 `eval/finding`·`eval/reask`·`eval/verdict`·`security/verdict` 는 SPEC §7.8), `harness decide`(사람 결정 기록), `harness backlog`(backlog 항목 닫기), `harness deploy-log`(apply·rollout 결과를 `.harness/deployments.jsonl` 에 기록·조회), `harness doctor`, `harness agents-md`(이전 이름 `harness claude-md`), `harness worktree`(병렬 작업 worktree 를 `.harness/wt/<name>` 에 만들고 merge 된 것을 정리), `harness guard-worktree`(프로젝트 밖 `git worktree add` 를 막는 PreToolUse 훅), `harness auto-allow`(하네스 코어 명령 하나를 권한 프롬프트 없이 허용하는 PreToolUse 훅, SPEC §8.13), `harness tf-check`, `harness k8s-check`, `harness migrate-v1`. 옵션은 `harness <command> --help`.
+`harness run`, `harness status`, `harness stats`, `harness events`(`.harness/events/` 기록 조회, `--stage`·`--feature`·`--since`, SPEC §2 — 평가 단계의 `eval/finding`·`eval/reask`·`eval/verdict`·`security/verdict` 는 SPEC §7.8), `harness decide`(사람 결정 기록), `harness backlog`(backlog 항목 닫기), `harness deploy-log`(apply·rollout 결과를 `.harness/deployments.jsonl` 에 기록·조회), `harness doctor`, `harness agents-md`(이전 이름 `harness claude-md`), `harness setup`(Codex CLI·Cursor용 skill·AGENTS.md 블록·훅 설치, SPEC §4.2), `harness worktree`(병렬 작업 worktree 를 `.harness/wt/<name>` 에 만들고 merge 된 것을 정리), `harness guard-worktree`(프로젝트 밖 `git worktree add` 를 막는 PreToolUse 훅), `harness auto-allow`(하네스 코어 명령 하나를 권한 프롬프트 없이 허용하는 PreToolUse 훅, SPEC §8.13), `harness tf-check`, `harness k8s-check`, `harness migrate-v1`. 옵션은 `harness <command> --help`.
 
 ## 설치
 
@@ -58,7 +58,7 @@ gemini extensions install https://github.com/hanbyeol/cc-harness
 
 ### Codex CLI 및 기타 도구 (AGENTS.md + skills)
 
-Codex·Cursor·opencode 등 AGENTS.md를 읽는 도구는 이 저장소의 `AGENTS.md`를 프로젝트 루트에 두고 `skills/`를 도구가 읽는 위치에 복사하면 됩니다. 코어 명령은 `npx github:hanbyeol/cc-harness <command>`로 호출합니다.
+Codex CLI는 프로젝트에서 `npx github:hanbyeol/cc-harness setup codex`(`harness setup codex`), Cursor는 `harness setup cursor`를 실행하면 skill을 `.agents/skills/`에 설치하고 `AGENTS.md` 블록을 쓰며, Codex에는 `.codex/hooks.json` SessionStart 훅(`status --brief`)을 더합니다 — 다시 실행하면 바뀐 skill만 갱신하고 직접 고친 사본은 그대로 둡니다(SPEC §4.2). 코어 명령은 `npx github:hanbyeol/cc-harness <command>`로 호출합니다.
 Codex 어댑터는 experimental입니다(`harness doctor`로 플래그 확인).
 
 ## 사용법

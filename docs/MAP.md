@@ -61,6 +61,7 @@ A test (`F112 AC-6`) fails when a file is missing here or when an entry names a 
 - lib/commands/deploy-log.mjs — `harness deploy-log record|list`: live apply/rollout results in .harness/deployments.jsonl
 - lib/commands/agents-md.mjs — `harness agents-md`: writes or checks the AGENTS.md block and the CLAUDE.md import
 - lib/commands/claude-md.mjs — `harness claude-md`: former name of agents-md (notice on stderr)
+- lib/commands/setup.mjs — `harness setup codex|cursor`: installs the skills into .agents/skills, the AGENTS.md block and (codex) the SessionStart hook
 - lib/commands/decide.mjs — `harness decide`: records a human decision about a blocked feature
 - lib/commands/doctor.mjs — `harness doctor`: detects CLIs and reports whether each role is usable
 - lib/commands/eval.mjs — `harness eval`: one interactive evaluation round

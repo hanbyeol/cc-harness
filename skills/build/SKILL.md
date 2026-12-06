@@ -26,6 +26,10 @@ one message. Keep one writer per worktree: never two sessions or agents editing 
 Start each builder with subagent_type `cc-harness:builder`, never as a fork (subagent_type `fork`
 or any subagent that inherits this conversation): a builder gets only the contract and its worktree.
 
+In a CLI with no subagent tool (Codex CLI, Cursor), do not start builders: build each feature
+in this session, one worktree at a time, by the steps of this `build` skill, then let
+`harness verify F{n}` and `harness eval F{n}` judge it.
+
 Do not wait while verify or eval runs: start it in the background and meanwhile do the next
 independent work — build another feature, review the diff. Make independent reads, searches
 and commands as tool calls in parallel in one turn.
