@@ -566,7 +566,8 @@
       "depends_on": [
         "F61"
       ],
-      "status": "approved"
+      "status": "passed",
+      "eval_round": 3
     },
     {
       "id": "F63",
@@ -1571,8 +1572,8 @@
       "title": "AGENTS.md holds the cc-harness managed block (harness agents-md); CLAUDE.md keeps only an @AGENTS.md import; old CLAUDE.md blocks are moved",
       "security_tier": "standard",
       "depends_on": [],
-      "status": "approved",
-      "eval_round": 1
+      "status": "passed",
+      "eval_round": 2
     },
     {
       "id": "F193",
@@ -1592,7 +1593,8 @@
         "F192",
         "F193"
       ],
-      "status": "approved"
+      "status": "in_progress",
+      "eval_round": 1
     }
   ]
 }

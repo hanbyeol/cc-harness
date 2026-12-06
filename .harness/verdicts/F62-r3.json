@@ -1,0 +1,39 @@
+{
+  "feature": "F62",
+  "round": 3,
+  "verdict": "pass",
+  "score": 8,
+  "scores": {
+    "functionality": 9,
+    "quality": 8,
+    "security": 9,
+    "errors": 9,
+    "tests": 9
+  },
+  "threshold": 7,
+  "security_tier": "standard",
+  "verify_pass": true,
+  "blocking": [],
+  "backlogged": [],
+  "independence": "cross-model",
+  "costUsd": 0.6215055999999999,
+  "contract_hash": "c0288141370dfb8bdd2e8faf8e76a9a5956fa77b477f6ec92334b3e52bf47af9",
+  "contract_round": 1,
+  "tree": "7f299dad5567ecd92a7301f095e64051f1aa4438",
+  "reviews": {
+    "evaluator": {
+      "scores": {
+        "functionality": 9,
+        "quality": 8,
+        "security": 9,
+        "errors": 9,
+        "tests": 9
+      },
+      "reasked": false,
+      "adapter": "claude",
+      "model": "claude-opus-5-5"
+    }
+  },
+  "at": "2026-12-06T05:25:50.406Z",
+  "origin": "eval"
+}
