@@ -2,31 +2,35 @@
   "id": "F62",
   "title": "프로젝트 CLAUDE.md 관리 블록 — harness claude-md 로 생성·갱신, 버전 표시, 오래된 블록 알림",
   "security_tier": "standard",
-  "version": 3,
+  "version": 4,
   "acceptance_criteria": [
     {
       "id": "AC-1",
       "criterion": "harness claude-md 는 플러그인에 포함된 템플릿(templates/claude-block.md)으로 프로젝트 CLAUDE.md 의 '<!-- cc-harness:begin v<버전> -->' 와 '<!-- cc-harness:end -->' 사이를 새로 쓰고, 블록 밖의 줄은 바이트 단위로 그대로 둔다 — 블록 앞뒤에 사용자 내용이 있는 fixture 로 확인",
       "check": "node test/t.mjs \"F62 AC-1\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     },
     {
       "id": "AC-2",
       "criterion": "CLAUDE.md 가 없으면 '# <디렉터리 이름>' 제목과 블록만으로 파일을 만들고, 있지만 블록이 없으면 첫 제목 줄 다음에 블록을 넣는다(경우별 개별 테스트)",
       "check": "node test/t.mjs \"F62 AC-2\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     },
     {
       "id": "AC-3",
       "criterion": "버전 표시가 없는 이전 형식의 '<!-- cc-harness:begin -->' 블록(v1 포함)도 인식해 새 블록으로 바꾼다 — v1 블록 fixture 에서 '/change-request' 가 사라지고 버전 표시가 생긴다",
       "check": "node test/t.mjs \"F62 AC-3\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     },
     {
       "id": "AC-4",
       "criterion": "harness claude-md --check 는 블록이 없거나 버전이 현재 하네스와 다르면 이유를 출력하고 exit 1, 최신이면 exit 0 이며 파일을 바꾸지 않는다",
       "check": "node test/t.mjs \"F62 AC-4\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     },
     {
       "id": "AC-5",
@@ -38,7 +42,8 @@
       "id": "AC-6",
       "criterion": "템플릿 블록은 v2 워크플로(spec·plan·build·verify·eval·fix·status), 수렴 규칙, 금지 사항을 담고, config.language 가 있으면 '## Language' 절에 그 언어로 대화한다는 규칙을 넣는다",
       "check": "node test/t.mjs \"F62 AC-6\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     },
     {
       "id": "AC-7",
@@ -50,7 +55,8 @@
       "id": "AC-8",
       "criterion": "README 와 SPEC 이 claude-md 명령, 블록 규칙, 알림을 설명한다(문서 check)",
       "check": "node test/t.mjs \"F62 AC-8\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     }
   ],
   "security_criteria": [
@@ -58,13 +64,15 @@
       "id": "SC-1",
       "criterion": "프로젝트의 CLAUDE.md 가 심볼릭 링크면 harness claude-md 는 링크도 대상 파일도 바꾸지 않고 'CLAUDE.md is a symbolic link' 를 포함한 메시지로 exit 2 이다(--check 는 exit 2 로 같은 메시지). 심볼릭 링크를 만들 수 없는 환경에서는 테스트를 건너뛴다",
       "check": "node test/t.mjs \"F62 SC-1\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     },
     {
       "id": "SC-2",
       "criterion": "블록 내용은 하네스 설치 위치(bin/harness.mjs 기준 패키지 루트)의 templates/claude-block.md 에서만 읽는다 — 대상 프로젝트에 templates/claude-block.md 가 다른 내용으로 있어도 쓰인 블록에 그 내용이 나오지 않는다",
       "check": "node test/t.mjs \"F62 SC-2\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     }
   ],
   "error_scenarios": [
@@ -72,13 +80,15 @@
       "id": "ES-1",
       "criterion": "CLAUDE.md 에 begin 표시만 있고 end 가 없거나 begin 이 둘 이상이면 파일을 바꾸지 않고 exit 2, 메시지에 줄 번호가 나온다",
       "check": "node test/t.mjs \"F62 ES-1\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     },
     {
       "id": "ES-2",
       "criterion": "CLAUDE.md 쓰기가 실패하면 원래 파일 내용이 그대로이고(원자적 쓰기) exit 2 이다",
       "check": "node test/t.mjs \"F62 ES-2\"",
-      "new": true
+      "new": false,
+      "new_reason": "unchanged in v4: this behaviour already holds and passed in an earlier version of F62; it is kept as a regression guard"
     }
   ],
   "out_of_scope": [
@@ -87,7 +97,7 @@
   ],
   "approval": {
     "by": "hanbyeol@gmail.com",
-    "at": "2026-12-06T04:00:35.390Z",
-    "hash": "a1b7515bc7435616ca9b075a8b6cd6863338aedc03d6da232932c98a8bb1015a"
+    "at": "2026-12-06T04:59:44.888Z",
+    "hash": "c0288141370dfb8bdd2e8faf8e76a9a5956fa77b477f6ec92334b3e52bf47af9"
   }
 }
