@@ -12,7 +12,7 @@ const HEADING = '## When to keep going and when to stop';
 const KEEP_GOING = '- Keep going without asking when the next step needs no decision from the user: fixing a failed verify, the next round while rounds are left, running checks and tests. Put progress notes in the same message as the next action.';
 const STOP = '- Stop and ask only when you cannot continue without the user: approving a contract (`harness approve`), a feature that is `blocked`, a criterion that is ambiguous or contradictory, and anything destructive (deleting data, force-pushing, changing anything outside this repository).';
 const REPORT = '- End a long piece of work with what needs the user first, then what changed, then what was found.';
-const CLOSING = 'This block is managed by `harness claude-md`;';
+const CLOSING = 'This block is managed by `harness agents-md`;';
 
 // The lines of the section: from its heading up to the blank line before the next heading.
 function section(block) {
@@ -79,12 +79,13 @@ test('F73 AC-5 iac and ops blocks have the same section in the same place; the p
 
 // ---------- AC-6 ----------
 test('F73 AC-6 this repository CLAUDE.md block matches the new template', () => {
-  const buf = fs.readFileSync(path.join(REPO, 'CLAUDE.md'));
+  // The block is in AGENTS.md since F192; CLAUDE.md imports it.
+  const buf = fs.readFileSync(path.join(REPO, 'AGENTS.md'));
   const found = findBlock(buf);
-  assert.ok(found, 'CLAUDE.md has a cc-harness block');
+  assert.ok(found, 'AGENTS.md has a cc-harness block');
   assert.equal(blockStatus(REPO).state, 'current', blockStatus(REPO).reason);
   assert.ok(buf.toString('utf8').includes(`\n${HEADING}\n`));
-  const r = harness(['claude-md', '--check'], { cwd: REPO });
+  const r = harness(['agents-md', '--check'], { cwd: REPO });
   assert.equal(r.code, 0, r.stdout + r.stderr);
 });
 
@@ -111,11 +112,11 @@ test('F73 ES-1 a block written by the pre-feature template is replaced; bytes ou
     assert.ok(!old.includes(HEADING));
     const before = Buffer.from('# p\n\nuser text before\n\n', 'utf8');
     const after = Buffer.from('\n\n## Mine\nuser text after, no newline', 'utf8');
-    fs.writeFileSync(path.join(dir, 'CLAUDE.md'), Buffer.concat([before, Buffer.from(old, 'utf8'), after]));
-    assert.equal(harness(['claude-md', '--check'], { cwd: dir }).code, 1, profile);
-    const r = harness(['claude-md'], { cwd: dir });
+    fs.writeFileSync(path.join(dir, 'AGENTS.md'), Buffer.concat([before, Buffer.from(old, 'utf8'), after]));
+    assert.equal(harness(['agents-md', '--check'], { cwd: dir }).code, 1, profile);
+    const r = harness(['agents-md'], { cwd: dir });
     assert.equal(r.code, 0, r.stdout + r.stderr);
-    const got = fs.readFileSync(path.join(dir, 'CLAUDE.md'));
+    const got = fs.readFileSync(path.join(dir, 'AGENTS.md'));
     const block = Buffer.from(current, 'utf8');
     assert.deepEqual(got.subarray(0, before.length), before, profile);
     assert.deepEqual(got.subarray(before.length, before.length + block.length), block, profile);

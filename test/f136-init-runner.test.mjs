@@ -75,7 +75,7 @@ test('F136 AC-5 generalized SPEC-gap rule in the block', () => {
     assert.equal(ls[i + 1], '');
     assert.equal(ls[i + 2], '## Prohibited');
   }
-  const r = harness(['claude-md', '--check'], { cwd: REPO });
+  const r = harness(['agents-md', '--check'], { cwd: REPO });
   assert.equal(r.code, 0, r.stdout + r.stderr);
 });
 

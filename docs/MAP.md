@@ -39,7 +39,7 @@ A test (`F112 AC-6`) fails when a file is missing here or when an entry names a 
 - lib/jsonpos.mjs — locates the offset of a JSON syntax error for messages
 - lib/roles.mjs — loads the role prompts (agents/*.md) used by headless calls
 - lib/help.mjs — per-command usage text for `harness <command> --help`
-- lib/claudemd.mjs — builds the managed block of a project's CLAUDE.md from templates
+- lib/claudemd.mjs — builds the managed block of a project's AGENTS.md from templates and CLAUDE.md's '@AGENTS.md' import
 - lib/statetrack.mjs — whether .harness/ is tracked or ignored by git: the `status --brief` state line and the migrate-v1 next line
 
 ## Records and feedback
@@ -59,7 +59,8 @@ A test (`F112 AC-6`) fails when a file is missing here or when an entry names a 
 - lib/commands/approve.mjs — `harness approve`: freezes a contract by hash after user approval (or `--by auto` when config.approval is "auto")
 - lib/commands/backlog.mjs — `harness backlog close`: closes backlog items with a reason
 - lib/commands/deploy-log.mjs — `harness deploy-log record|list`: live apply/rollout results in .harness/deployments.jsonl
-- lib/commands/claude-md.mjs — `harness claude-md`: writes or checks the managed CLAUDE.md block
+- lib/commands/agents-md.mjs — `harness agents-md`: writes or checks the AGENTS.md block and the CLAUDE.md import
+- lib/commands/claude-md.mjs — `harness claude-md`: former name of agents-md (notice on stderr)
 - lib/commands/decide.mjs — `harness decide`: records a human decision about a blocked feature
 - lib/commands/doctor.mjs — `harness doctor`: detects CLIs and reports whether each role is usable
 - lib/commands/eval.mjs — `harness eval`: one interactive evaluation round

@@ -42,4 +42,4 @@ When `harness` is not on PATH, run `npx github:hanbyeol/cc-harness <command>`.
 - Skipping, deleting or weakening tests to get verify green.
 - `harness approve` without the user's approval, unless config.approval is "auto" (`--by auto` once lint passes).
 
-This block is managed by `harness claude-md`; edits inside it are replaced on the next update.
+This block is managed by `harness agents-md`; edits inside it are replaced on the next update.

@@ -12,7 +12,7 @@ import { harnessVersion, renderBlock } from '../lib/claudemd.mjs';
 
 const VERSION = harnessVersion();
 const END = '<!-- cc-harness:end -->';
-const file = (dir) => path.join(dir, 'CLAUDE.md');
+const file = (dir) => path.join(dir, 'AGENTS.md');
 const text = (dir) => fs.readFileSync(file(dir), 'utf8');
 const template = (name) => fs.readFileSync(path.join(REPO, 'templates', `profile-${name}.md`), 'utf8').replace(/\r\n/g, '\n');
 
@@ -28,7 +28,7 @@ function setProfile(dir, profile) {
 function written(profile) {
   const dir = project();
   setProfile(dir, profile);
-  const r = harness(['claude-md'], { cwd: dir });
+  const r = harness(['agents-md'], { cwd: dir });
   assert.equal(r.code, 0, r.stdout + r.stderr);
   return dir;
 }
@@ -138,36 +138,36 @@ test('F64 AC-4 the begin marker names the profile, sdlc included', () => {
 test('F64 AC-4 a v2.0.30-style marker without profile= reads as sdlc', () => {
   const dir = project();
   fs.writeFileSync(file(dir), `# p\n\n<!-- cc-harness:begin v${VERSION} -->\n${blockBody(renderBlock())}\n${END}\n`);
-  const r = harness(['claude-md', '--check'], { cwd: dir });
+  const r = harness(['agents-md', '--check'], { cwd: dir });
   assert.equal(r.code, 0, r.stdout + r.stderr);
   setProfile(dir, 'iac');
-  const c = harness(['claude-md', '--check'], { cwd: dir });
+  const c = harness(['agents-md', '--check'], { cwd: dir });
   assert.equal(c.code, 1, c.stdout + c.stderr);
-  assert.match(c.stdout, /CLAUDE\.md block is for profile sdlc, config profile is iac/);
+  assert.match(c.stdout, /AGENTS\.md block is for profile sdlc, config profile is iac/);
 });
 
 test('F64 AC-4 a block for another profile is outdated for --check and status --brief until claude-md runs again', () => {
   const dir = written('sdlc');
   setProfile(dir, 'iac');
   const before = text(dir);
-  const c = harness(['claude-md', '--check'], { cwd: dir });
+  const c = harness(['agents-md', '--check'], { cwd: dir });
   assert.equal(c.code, 1, c.stdout + c.stderr);
-  assert.match(c.stdout, /CLAUDE\.md block is for profile sdlc, config profile is iac/);
+  assert.match(c.stdout, /AGENTS\.md block is for profile sdlc, config profile is iac/);
   assert.equal(text(dir), before, '--check changes nothing');
   const b = harness(['status', '--brief'], { cwd: dir });
   assert.equal(b.code, 0, b.stdout + b.stderr);
-  assert.ok(b.stdout.split('\n').some((l) => /^CLAUDE\.md block outdated .*— run harness claude-md$/.test(l)), b.stdout);
+  assert.ok(b.stdout.split('\n').some((l) => /^AGENTS\.md block outdated .*— run harness agents-md$/.test(l)), b.stdout);
   assert.equal(text(dir), before, 'status --brief changes nothing');
-  assert.equal(harness(['claude-md'], { cwd: dir }).code, 0);
-  const ok = harness(['claude-md', '--check'], { cwd: dir });
+  assert.equal(harness(['agents-md'], { cwd: dir }).code, 0);
+  const ok = harness(['agents-md', '--check'], { cwd: dir });
   assert.equal(ok.code, 0, ok.stdout + ok.stderr);
   const b2 = harness(['status', '--brief'], { cwd: dir });
-  assert.ok(!b2.stdout.includes('CLAUDE.md block'), b2.stdout);
+  assert.ok(!b2.stdout.includes('AGENTS.md block'), b2.stdout);
   // And back: an iac block with config sdlc is outdated too.
   setProfile(dir, 'sdlc');
-  const back = harness(['claude-md', '--check'], { cwd: dir });
+  const back = harness(['agents-md', '--check'], { cwd: dir });
   assert.equal(back.code, 1, back.stdout + back.stderr);
-  assert.match(back.stdout, /CLAUDE\.md block is for profile iac, config profile is sdlc/);
+  assert.match(back.stdout, /AGENTS\.md block is for profile iac, config profile is sdlc/);
 });
 
 // ---------- AC-5 ----------
@@ -189,7 +189,7 @@ test('F64 AC-6 SPEC, docs/iac.md and README describe the profile section and the
   }
   const spec = fs.readFileSync(path.join(REPO, 'docs/SPEC.md'), 'utf8');
   const sec = spec.slice(spec.indexOf('### 4.1 '), spec.indexOf('**프로필(`profiles/*.json`)**'));
-  for (const s of ['## Profile:', 'profile=', 'templates/profile-ops.md', 'CLAUDE.md block is for profile', 'no CLAUDE.md section for profile']) assert.ok(sec.includes(s), `SPEC §4.1: ${s}`);
+  for (const s of ['## Profile:', 'profile=', 'templates/profile-ops.md', 'AGENTS.md block is for profile', 'no CLAUDE.md section for profile']) assert.ok(sec.includes(s), `SPEC §4.1: ${s}`);
   const readme = fs.readFileSync(path.join(REPO, 'README.md'), 'utf8');
   assert.ok(readme.includes('templates/profile-ops.md'));
 });
@@ -223,7 +223,7 @@ for (const value of ['../x', 'a/b', 'a\\b', '..']) {
     setProfile(dir, value);
     const content = `# p\n\nmine\n`;
     fs.writeFileSync(file(dir), content);
-    const r = run(pkg, dir, ['claude-md']);
+    const r = run(pkg, dir, ['agents-md']);
     assert.equal(r.code, 2, r.stdout + r.stderr);
     assert.match(r.stderr, /unknown profile/);
     assert.ok(!(r.stdout + r.stderr).includes(MARK));
@@ -238,7 +238,7 @@ test('F64 ES-1 a profile without templates/profile-<name>.md: block without a Pr
   fs.writeFileSync(path.join(pkg, 'profiles', 'data.json'), JSON.stringify({ name: 'data', description: 'test profile' }));
   const dir = project();
   setProfile(dir, 'data');
-  const r = run(pkg, dir, ['claude-md']);
+  const r = run(pkg, dir, ['agents-md']);
   assert.equal(r.code, 0, r.stdout + r.stderr);
   const warnings = r.stderr.split('\n').filter((l) => l.trim());
   assert.equal(warnings.length, 1, r.stderr);
@@ -247,5 +247,5 @@ test('F64 ES-1 a profile without templates/profile-<name>.md: block without a Pr
   assert.ok(!content.includes('## Profile:'), content);
   assert.ok(content.includes(`<!-- cc-harness:begin v${VERSION} profile=data -->`), content);
   assert.equal(blockBody(content), f62Body());
-  assert.equal(run(pkg, dir, ['claude-md', '--check']).code, 0);
+  assert.equal(run(pkg, dir, ['agents-md', '--check']).code, 0);
 });

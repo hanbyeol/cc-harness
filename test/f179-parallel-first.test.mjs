@@ -179,6 +179,7 @@ test('F179 AC-10 plan approves with --by auto when approval is "auto"; AGENTS.md
   const spec = flat(read('docs/SPEC.md'));
   assert.ok(spec.includes('`approval`'), 'SPEC: approval key');
   assert.ok(spec.includes('--by auto'), 'SPEC: --by auto');
-  // The repository's own CLAUDE.md block carries the new rule.
-  assert.ok(flat(read('CLAUDE.md')).includes('approval is "auto"'), 'CLAUDE.md block regenerated');
+  // The repository's own block (in AGENTS.md since F192) carries the new rule.
+  const agents = read('AGENTS.md');
+  assert.ok(flat(agents.slice(agents.indexOf('<!-- cc-harness:begin'))).includes('approval is "auto"'), 'AGENTS.md block regenerated');
 });

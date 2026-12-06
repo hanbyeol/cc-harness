@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, harness, project, readJson, writeJson, tmpdir } from './helpers.mjs';
 import { HarnessError } from '../lib/errors.mjs';
-import { harnessVersion, renderBlock, updateClaudeMd } from '../lib/claudemd.mjs';
+import { harnessVersion, renderBlock, updateAgentsMd } from '../lib/claudemd.mjs';
 import claudeMd from '../lib/commands/claude-md.mjs';
 import doctor from '../lib/commands/doctor.mjs';
 
@@ -16,7 +16,7 @@ const VERSION = harnessVersion();
 // Since F64 the begin marker also names the profile; a project without one is sdlc.
 const BEGIN = `<!-- cc-harness:begin v${VERSION} profile=sdlc -->`;
 const END = '<!-- cc-harness:end -->';
-const file = (dir) => path.join(dir, 'CLAUDE.md');
+const file = (dir) => path.join(dir, 'AGENTS.md');
 const bytes = (dir) => fs.readFileSync(file(dir));
 const write = (dir, content) => fs.writeFileSync(file(dir), content);
 
@@ -33,7 +33,7 @@ const V1_BLOCK = [
 ].join('\n');
 
 function cli(dir, ...args) {
-  return harness(['claude-md', ...args], { cwd: dir });
+  return harness(['agents-md', ...args], { cwd: dir });
 }
 
 // ---------- AC-1 ----------
@@ -119,6 +119,7 @@ test('F62 AC-3 a v1 block without a version marker is replaced by the versioned 
 function checkCase(content) {
   const dir = tmpdir();
   if (content !== null) write(dir, content);
+  fs.writeFileSync(path.join(dir, 'CLAUDE.md'), '@AGENTS.md\n'); // since F192 CLAUDE.md only imports AGENTS.md
   const r = cli(dir, '--check');
   if (content === null) assert.equal(fs.existsSync(file(dir)), false, 'no file was created');
   else assert.equal(bytes(dir).toString('utf8'), content, 'the file is unchanged');
@@ -128,7 +129,7 @@ function checkCase(content) {
 test('F62 AC-4 claude-md --check exits 1 with the reason when CLAUDE.md does not exist', () => {
   const r = checkCase(null);
   assert.equal(r.code, 1, r.stdout + r.stderr);
-  assert.match(r.stdout, /CLAUDE\.md does not exist/);
+  assert.match(r.stdout, /AGENTS\.md does not exist/);
 });
 
 test('F62 AC-4 claude-md --check exits 1 with the reason when CLAUDE.md has no block', () => {
@@ -163,10 +164,10 @@ function brief(dir) {
 test('F62 AC-5 status --brief reports a missing CLAUDE.md block and does not create the file', () => {
   const dir = project();
   fs.rmSync(file(dir));
-  assert.deepEqual(brief(dir), ['harness: no features', 'CLAUDE.md block missing — run harness claude-md']);
+  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block missing — run harness agents-md']);
   assert.equal(fs.existsSync(file(dir)), false);
   write(dir, '# p\n');
-  assert.deepEqual(brief(dir), ['harness: no features', 'CLAUDE.md block missing — run harness claude-md']);
+  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block missing — run harness agents-md']);
   assert.equal(bytes(dir).toString('utf8'), '# p\n');
 });
 
@@ -174,10 +175,10 @@ test('F62 AC-5 status --brief reports an outdated block with its version and doe
   const dir = project();
   const old = `# p\n\n<!-- cc-harness:begin v2.0.1 -->\nold\n${END}\n`;
   write(dir, old);
-  assert.deepEqual(brief(dir), ['harness: no features', 'CLAUDE.md block outdated (v2.0.1) — run harness claude-md']);
+  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block outdated (v2.0.1) — run harness agents-md']);
   assert.equal(bytes(dir).toString('utf8'), old);
   write(dir, `# p\n\n${V1_BLOCK}\n`);
-  assert.deepEqual(brief(dir), ['harness: no features', 'CLAUDE.md block outdated (v1, unversioned) — run harness claude-md']);
+  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block outdated (v1, unversioned) — run harness agents-md']);
 });
 
 test('F62 AC-5 status --brief adds no CLAUDE.md line when the block is current, and keeps reply-in last', () => {
@@ -186,23 +187,23 @@ test('F62 AC-5 status --brief adds no CLAUDE.md line when the block is current, 
   const cfg = path.join(dir, '.harness', 'config.json');
   writeJson(cfg, { ...readJson(cfg), language: 'ko' });
   fs.rmSync(file(dir));
-  assert.deepEqual(brief(dir), ['harness: no features', 'CLAUDE.md block missing — run harness claude-md', 'reply in: ko']);
+  assert.deepEqual(brief(dir), ['harness: no features', 'AGENTS.md block missing — run harness agents-md', 'reply in: ko']);
 });
 
 const PROBE = async () => ({ installed: false, version: null, help: null });
 async function doctorLines(root) {
   const lines = [];
   await doctor({ root, out: (l) => lines.push(l), err: (l) => lines.push(l), probe: PROBE, env: {} });
-  return lines.filter((l) => l.startsWith('CLAUDE.md block'));
+  return lines.filter((l) => l.startsWith('AGENTS.md block'));
 }
 
 test('F62 AC-5 doctor shows the CLAUDE.md block state in one line', async () => {
   const dir = project();
-  assert.deepEqual(await doctorLines(dir), [`CLAUDE.md block: current (v${VERSION})`]);
+  assert.deepEqual(await doctorLines(dir), [`AGENTS.md block: current (v${VERSION})`]);
   write(dir, `# p\n\n<!-- cc-harness:begin v2.0.1 -->\nold\n${END}\n`);
-  assert.deepEqual(await doctorLines(dir), ['CLAUDE.md block: outdated (v2.0.1) — run harness claude-md']);
+  assert.deepEqual(await doctorLines(dir), ['AGENTS.md block: outdated (v2.0.1) — run harness agents-md']);
   fs.rmSync(file(dir));
-  assert.deepEqual(await doctorLines(dir), ['CLAUDE.md block: missing — run harness claude-md']);
+  assert.deepEqual(await doctorLines(dir), ['AGENTS.md block: missing — run harness agents-md']);
   assert.equal(fs.existsSync(file(dir)), false);
 });
 
@@ -273,7 +274,7 @@ test('F62 AC-8 README and SPEC describe claude-md, the block rules and the notic
   for (const rel of ['README.md', 'docs/SPEC.md']) {
     const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
     for (const s of ['harness claude-md', 'claude-md --check', '<!-- cc-harness:begin v', '<!-- cc-harness:end -->', 'templates/claude-block.md',
-      'CLAUDE.md block', 'status --brief', 'doctor']) {
+      'AGENTS.md block', 'status --brief', 'doctor']) {
       assert.ok(text.includes(s), `${rel}: ${s}`);
     }
   }
@@ -301,7 +302,7 @@ test('F62 SC-1 claude-md refuses a symbolic-link CLAUDE.md with exit 2 and chang
   for (const args of [[], ['--check']]) {
     const r = cli(p.dir, ...args);
     assert.equal(r.code, 2, `${args}: ${r.stdout}${r.stderr}`);
-    assert.match(r.stderr, /CLAUDE\.md is a symbolic link/);
+    assert.match(r.stderr, /AGENTS\.md is a symbolic link/);
     assert.ok(fs.lstatSync(file(p.dir)).isSymbolicLink());
     assert.equal(fs.realpathSync.native(file(p.dir)), fs.realpathSync.native(p.target));
     assert.equal(fs.readFileSync(p.target, 'utf8'), '# not yours\n');
@@ -360,8 +361,8 @@ for (const op of ['writeFileSync', 'renameSync']) {
       return true;
     });
     assert.equal(bytes(dir).toString('utf8'), content);
-    assert.deepEqual(fs.readdirSync(dir), ['CLAUDE.md'], 'no temp file left');
-    assert.throws(() => updateClaudeMd(dir, { fsImpl: failing(op) }), HarnessError);
+    assert.deepEqual(fs.readdirSync(dir), ['AGENTS.md'], 'no temp file left');
+    assert.throws(() => updateAgentsMd(dir, { fsImpl: failing(op) }), HarnessError);
   });
 }
 
