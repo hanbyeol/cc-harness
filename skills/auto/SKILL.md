@@ -21,6 +21,9 @@ Run it repeatedly with `/loop /cc-harness:auto`; each invocation is one pass. Th
    all in one message so they run at the same time. Start each with subagent_type
    `cc-harness:builder`, never as a fork (subagent_type `fork` or any subagent that inherits this
    conversation): a builder gets only the contract and its worktree.
+   In a CLI with no subagent tool (Codex CLI, Cursor), do not start builders: build each feature
+   in this session, one worktree at a time, by the `build` skill, then run `harness verify F{n}`
+   and `harness eval F{n}` on it.
 3. When a builder returns, run `harness verify F{n}` in its worktree; fix a failed verify and
    run it again. Then `harness eval F{n}` (a separate context decides the verdict, never you).
 4. `passed`: run `harness merge-check F{n}` in its worktree. When it is not 0, do not merge:

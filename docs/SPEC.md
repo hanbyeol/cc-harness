@@ -155,6 +155,15 @@ ops 프로필의 기본값은 다음과 같다(F161, F163).
 
 `status: passed`는 **코어만** 기록한다(§7의 규칙을 통과한 경우). 모델 역할(builder)은 이 필드를 쓰지 않는다 — 협력적 모델 가정 하의 규약이며, 위반은 verify의 무결성 검사가 결정적으로 잡는다(§6.2).
 
+### 4.2 Codex CLI·Cursor 설치 (`harness setup codex|cursor`, F193)
+`harness setup codex`(Codex CLI)·`harness setup cursor`(Cursor)는 Claude Code 플러그인 없이 그 도구에서 같은 워크플로를 쓰도록 프로젝트에 파일을 쓴다. 루트는 다른 명령과 같다 — 가장 가까운 상위의 `.harness/config.json` 이 있는 디렉터리, 없으면 현재 디렉터리(`.harness/` 가 없어도 실행된다).
+- skill: 하네스 설치 위치(`bin/harness.mjs` 기준 패키지 루트)의 `skills/` 아래 `SKILL.md` 가 있는 디렉터리마다 그 안의 모든 파일을 `<프로젝트>/.agents/skills/<이름>/…`(두 도구가 모두 읽는 위치)로 바이트 그대로 복사한다. 대상 프로젝트의 `skills/` 는 원본으로 쓰지 않는다. 쓴 파일은 `.agents/skills/.cc-harness.json` 에 `{"files": {"<프로젝트 기준 / 경로>": "<sha256>"}}` 로 기록한다.
+- 소유 판정: 사본이 없으면 설치(`installed`), 패키지 파일과 같으면 그대로(`unchanged`, 쓰지 않음), 다르지만 디스크 내용의 sha256 이 기록과 같으면(이전 패키지 버전의 사본) 새 내용으로 바꾼다(`updated`). 기록과 다르거나(사용자가 고침) 기록에 없는데 이미 있는 다른 내용의 파일, 정규 파일이 아닌 것은 덮어쓰지 않고 stderr 에 `kept <경로>: changed locally` 를 내며 기록도 바꾸지 않는다(기록에 없는 사본은 기록하지 않는다) — 나머지는 설치하고 exit 0 이다. 기록에 없지만 패키지 파일과 내용이 같은 사본은 그대로 두고 기록한다. stdout 에 `.agents/skills: <n> installed, <n> updated, <n> unchanged, <n> kept` 한 줄을 낸다.
+- 이어서 `harness agents-md` 와 같은 규칙·출력으로 `AGENTS.md` 블록과 `CLAUDE.md` 의 `@AGENTS.md` 줄을 쓴다(§4.1).
+- 훅(codex 만): `.codex/hooks.json` 의 `hooks.SessionStart` 에 `{"hooks":[{"type":"command","command":"npx --yes github:hanbyeol/cc-harness status --brief","timeout":30}]}` 항목 하나를 더한다. 파일이 있으면 JSON 으로 읽어 다른 키와 훅은 그대로 두고, 같은 명령이 이미 있으면 쓰지 않는다(`SessionStart hook already present; unchanged`). JSON 으로 읽히지 않거나 `hooks`·`hooks.SessionStart` 가 객체·배열이 아니면 아무 파일도 쓰지 않고(파일을 모두 읽고 검사한 뒤에 쓴다) stderr 에 `.codex/hooks.json: not valid JSON (…)` 를 내며 exit 1 이다. `setup cursor` 는 `.codex/` 를 만들지 않는다(Cursor 훅은 범위 밖).
+- 두 번째 실행은 쓴 파일을 하나도 바꾸지 않는다(내용이 같으면 쓰지 않는다). 쓰기는 원자적이다(같은 디렉터리 임시 파일 → rename). 경로 중간의 디렉터리가 심볼릭 링크면 아무것도 쓰지 않고 `io` exit 2 이다.
+- 인자가 없거나 `codex`·`cursor` 하나가 아니면 `usage: harness setup codex|cursor` 와 exit 2 이고 아무 파일도 쓰지 않는다. 사용자 홈(`~/.codex`·`~/.cursor`)에는 쓰지 않는다.
+
 ## 5. 계약과 결정가능성 lint (`harness lint-contract`)
 ```json
 {
