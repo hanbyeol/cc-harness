@@ -495,7 +495,7 @@ base 브랜치에 push 한 커밋의 GitHub Actions 결과를 GitHub CLI(`gh`)�
 |--------|--------------|--------------------|------------|------|------|
 | claude | `claude -p --strict-mcp-config --disable-slash-commands --permission-mode auto --disallowedTools <deny> <builder 제외 도구>` | `--permission-mode plan --disallowedTools <읽기 전용 제외 도구>` (`-p --strict-mcp-config --disable-slash-commands` 는 같음) | `--output-format json` (+ schema 가 있으면 `--json-schema` — 결과는 `StructuredOutput` 도구 호출로 온다, §7 1.) — 비용은 래퍼의 `total_cost_usd`(예산 소진 exit 1 에도 존재) | `--max-budget-usd` | `--model` (effort: `--effort`) |
 | gemini | `gemini -p "" --approval-mode yolo -s` (`-p ""` 는 headless 선택, 프롬프트는 stdin) | `--approval-mode plan` | `-o json` | timeout만 | `-m` |
-| codex (experimental, 플래그 미실측) | `codex exec --sandbox workspace-write -` | `--sandbox read-only` | 프롬프트 + JSON 추출 | timeout만 | `--model` |
+| codex (codex-cli 0.174.0 실측, `test/fixtures/help/codex-0.174.0.txt`) | `codex exec --sandbox workspace-write -` | `--sandbox read-only` | 프롬프트 + JSON 추출 | timeout만 | `--model` |
 | generic | config `adapters.generic.command` | config `adapters.generic.read_only_command` — **없으면 읽기전용 역할 배정 불가**(쓰기 모드로 폴백 금지, SR-6) | JSON 추출 | timeout만 | — |
 
 역할 배정(`config.roles.<role>`)은 `"claude"` 또는 `{"adapter": "claude", "model": "opus"}`. model 생략 시 `adapters.<name>.model`.
