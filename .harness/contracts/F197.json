@@ -1,0 +1,47 @@
+{
+  "id": "F197",
+  "title": "codex 어댑터 플래그 실측 — codex-cli 0.174.0 의 `codex exec --help` 를 fixture 로 두고 어댑터가 쓰는 플래그(`exec`·`--sandbox workspace-write|read-only`·`--model`·stdin 프롬프트 `-`)가 모두 그 도움말에 있음을 테스트로 고정한다. 실측됐으므로 experimental 표시(doctor 경고 `flags from docs, not measured`, CLI 줄의 `(experimental)`)를 없애고 SPEC §10·README·어댑터 주석을 실측 버전으로 고친다. 인자는 바뀌지 않는다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "test/fixtures/help/codex-0.174.0.txt 가 있고, codex 어댑터의 requiredFlags(쓰기·읽기 전용, 모델 지정 포함)를 그 도움말에 대해 missingFlags 로 검사하면 빠진 플래그가 없다",
+      "check": "node test/t.mjs \"F197 AC-1\"",
+      "new": false,
+      "new_reason": "decided by the fixture and test file alone: the adapter's flags do not change, so with the feature's test files overlaid the check passes on base too"
+    },
+    {
+      "id": "AC-2",
+      "criterion": "codex 어댑터는 experimental 이 아니다: getAdapter('codex').experimental 이 참이 아니고, codex 가 설치된 것으로 보이는 doctor 진단의 warnings 에 'experimental' 이 없으며 doctor 출력의 codex CLI 줄에 '(experimental)' 이 없다",
+      "check": "node test/t.mjs \"F197 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "docs/SPEC.md §10 어댑터 표의 codex 행에 '0.174.0' 이 있고 '플래그 미실측' 이 없다; README.md 에 'Codex 어댑터는 experimental' 이 없다; lib/adapters/codex.mjs 에 '0.174.0' 이 있고 'EXPERIMENTAL' 이 없다",
+      "check": "node -e \"const r=(f)=>require('fs').readFileSync(f,'utf8');const row=r('docs/SPEC.md').split('\\n').find(l=>l.startsWith('| codex'))||'';const a=r('lib/adapters/codex.mjs');process.exit(row.includes('0.174.0')&&!row.includes('플래그 미실측')&&!r('README.md').includes('Codex 어댑터는 experimental')&&a.includes('0.174.0')&&!a.includes('EXPERIMENTAL')?0:1)\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "codex 어댑터의 인자는 그대로다: 기존 F4 AC-2 codex 테스트(쓰기 `exec --sandbox workspace-write [--model m] -`, 읽기 전용 `exec --sandbox read-only -`)가 통과한다",
+      "check": "node test/t.mjs \"F4 AC-2\"",
+      "new": false,
+      "new_reason": "a regression guard: the arguments do not change and the F4 AC-2 tests already pass on base"
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [],
+  "out_of_scope": [
+    "codex 의 구조화 출력(`--output-schema`)·사용량(`--json` 이벤트)·사용량 제한·거부 감지",
+    "codex 인증 판정(`codex login status`)",
+    "Cursor CLI 어댑터",
+    "codex 어댑터 인자 변경"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-07T01:04:44.058Z",
+    "hash": "ac60b6e94c430087e73d4aa9b7f1538b801b0abbe977897f1982f0b6f79e559c"
+  }
+}
