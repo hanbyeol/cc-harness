@@ -1619,7 +1619,8 @@
       "title": "codex adapter flags measured against codex-cli 0.174.0; no longer experimental",
       "security_tier": "standard",
       "depends_on": [],
-      "status": "approved"
+      "status": "in_progress",
+      "eval_round": 1
     },
     {
       "id": "F198",
