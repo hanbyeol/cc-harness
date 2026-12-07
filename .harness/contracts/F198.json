@@ -1,0 +1,59 @@
+{
+  "id": "F198",
+  "title": "Cursor CLI 어댑터 `cursor` — cursor-agent 2026.12.04 에서 실측한 플래그로 역할(builder·evaluator·security-reviewer)을 Cursor 에 배정할 수 있게 한다. 쓰기: `cursor-agent -p --force --trust --output-format json`, 읽기 전용: `cursor-agent -p --mode plan --trust --output-format json`(실측: plan 모드는 파일을 쓰지 않고 셸 명령도 실행하지 않는다), 모델: `--model`, 프롬프트는 stdin. 결과는 `{\"type\":\"result\",\"is_error\":…,\"result\":\"<모델 텍스트>\",…}` wrapper 의 `result` 에서 JSON 을 뽑는다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "ADAPTER_NAMES 에 'cursor' 가 있고(bin 'cursor-agent') buildArgs 는 쓰기 ['-p','--force','--trust','--output-format','json'], 읽기 전용 ['-p','--mode','plan','--trust','--output-format','json'], model 이 있으면 끝에 '--model', model. 네 경우의 requiredFlags 가 모두 test/fixtures/help/cursor-agent-2026.12.04.txt 에 있다",
+      "check": "node test/t.mjs \"F198 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "cursor 어댑터의 run 을 가짜 CLI 로 부르면: 프롬프트가 stdin 으로 전달되고, 실측 모양의 wrapper(`{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\":\"요약.{\\\"ok\\\":true}\",\"usage\":{\"inputTokens\":1,…}}`)를 exit 0 으로 내면 결과는 ok:true, json {ok:true}, text 는 wrapper 의 result 이다; exit 1 이면 error 는 'exit_nonzero' 이다",
+      "check": "node test/t.mjs \"F198 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "roles 에 cursor 를 배정할 수 있다: {evaluator:'cursor'} 와 {evaluator:{adapter:'cursor',model:'gpt-5'}} 가 resolveConfig 에서 오류 없이 풀리고, cursor 도움말 fixture 를 내는 probe 로 doctor 진단하면 그 역할이 usable 이고 독립성은 cross-model 이다; cursor 역할의 effort 는 config_invalid 이다",
+      "check": "node test/t.mjs \"F198 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "docs/SPEC.md §10 어댑터 표에 '| cursor' 로 시작하고 '2026.12.04' 와 '--mode plan' 을 담은 행이 있고, README.md 에 'cursor' 어댑터를 역할에 배정하는 설명(\"adapter\": \"cursor\" 또는 roles 예시)이 있다",
+      "check": "node -e \"const r=(f)=>require('fs').readFileSync(f,'utf8');const row=r('docs/SPEC.md').split('\\n').find(l=>l.startsWith('| cursor'))||'';process.exit(row.includes('2026.12.04')&&row.includes('--mode plan')&&/\\\"adapter\\\":\\s*\\\"cursor\\\"|evaluator\\\":\\s*\\\"cursor\\\"/.test(r('README.md'))?0:1)\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "기존 어댑터 동작은 그대로다: F4 AC-1(모든 어댑터의 공통 인터페이스)·F4 AC-2(어댑터별 인자) 테스트가 통과한다",
+      "check": "node test/t.mjs \"F4 AC-1\" && node test/t.mjs \"F4 AC-2\"",
+      "new": false,
+      "new_reason": "a regression guard: the existing adapters do not change and these tests already pass on base"
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "cursor-agent 가 PATH 에 없을 때 cursor 역할을 부르면 예외 없이 error 'adapter_unavailable' 로 끝난다",
+      "check": "node test/t.mjs \"F198 ES-1\"",
+      "new": true
+    }
+  ],
+  "out_of_scope": [
+    "cursor 의 사용량(usage 토큰·비용) 집계, 사용량 제한·거부 감지, 인증 판정(`cursor-agent status`)",
+    "cursor 역할의 effort·refusal_model(claude 전용 키)",
+    "plan 모드 evaluator 가 셸을 실행하게 하기 — 실측상 plan 모드는 셸을 거부한다; 기준 check 와 repro 는 코어가 실행한다",
+    "Cursor 훅·`harness setup cursor` 변경"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-07T01:29:38.603Z",
+    "hash": "339b356cbd7a45856c6cca4c826ae2f1fd10cfe08087acbdc22dc864159917aa"
+  }
+}

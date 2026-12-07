@@ -1620,6 +1620,15 @@
       "security_tier": "standard",
       "depends_on": [],
       "status": "approved"
+    },
+    {
+      "id": "F198",
+      "title": "cursor adapter: roles can run on cursor-agent (measured 2026.12.04)",
+      "security_tier": "standard",
+      "depends_on": [
+        "F197"
+      ],
+      "status": "approved"
     }
   ]
 }
