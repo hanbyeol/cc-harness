@@ -26,8 +26,8 @@ jobs:
       # Keep LF endings on Windows so content tests see the same bytes as on Linux/macOS.
       - name: Disable CRLF conversion
         run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - name: Configure git identity for fixture repositories
@@ -47,8 +47,8 @@ jobs:
     name: plugin validate (strict)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install Claude Code
