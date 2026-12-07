@@ -59,7 +59,7 @@ gemini extensions install https://github.com/hanbyeol/cc-harness
 ### Codex CLI 및 기타 도구 (AGENTS.md + skills)
 
 Codex CLI는 프로젝트에서 `npx github:hanbyeol/cc-harness setup codex`(`harness setup codex`), Cursor는 `harness setup cursor`를 실행하면 skill을 `.agents/skills/`에 설치하고 `AGENTS.md` 블록을 쓰며, Codex에는 `.codex/hooks.json` SessionStart 훅(`status --brief`)을 더합니다 — 다시 실행하면 바뀐 skill만 갱신하고 직접 고친 사본은 그대로 둡니다(SPEC §4.2). 코어 명령은 `npx github:hanbyeol/cc-harness <command>`로 호출합니다.
-Codex 어댑터는 experimental입니다(`harness doctor`로 플래그 확인).
+Codex 어댑터의 플래그는 codex-cli 0.174.0에서 실측했습니다(설치된 버전은 `harness doctor`로 확인).
 
 ## 사용법
 

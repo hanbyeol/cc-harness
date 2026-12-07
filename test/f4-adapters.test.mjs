@@ -136,7 +136,7 @@ test('F4 AC-2 gemini readOnly: -p "", plan approval mode, json output', () => {
 
 test('F4 AC-2 codex builder: exec, workspace-write sandbox, prompt from stdin', () => {
   const a = adapters().codex;
-  assert.equal(a.experimental, true);
+  assert.equal(a.experimental, false);
   assert.deepEqual(a.buildArgs({ readOnly: false }), ['exec', '--sandbox', 'workspace-write', '-']);
   assert.deepEqual(a.buildArgs({ readOnly: false, schema: SCHEMA, budgetUsd: 1, model: 'o4' }),
     ['exec', '--sandbox', 'workspace-write', '--model', 'o4', '-']);
