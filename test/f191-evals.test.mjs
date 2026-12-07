@@ -238,8 +238,16 @@ test('F191 ES-1: claude plugin eval with no budget loads all eight cases', () =>
   // --trust-plugin: a test has no terminal to answer the trust prompt; with no budget nothing runs.
   if (!bin) return;
   const win = process.platform === 'win32';
+  // `claude plugin eval .` also loads every plugin below the target, so a worktree in
+  // .harness/wt/ (a copy of this plugin) would double the cases: run it on a copy of the
+  // plugin without .harness/ and .git/.
+  const plugin = realTmpdir('harness-f191-plugin-');
+  for (const entry of fs.readdirSync(REPO)) {
+    if (['.harness', '.git', 'node_modules'].includes(entry)) continue;
+    fs.cpSync(path.join(REPO, entry), path.join(plugin, entry), { recursive: true, filter: (src) => !src.includes(`${path.sep}results${path.sep}`) && !src.endsWith(`${path.sep}results`) });
+  }
   const r = spawnSync(win ? `"${bin}"` : bin, ['plugin', 'eval', '.', '--runs', '1', '--max-cost-usd', '0', '--trust-plugin', '--no-publish'], {
-    cwd: REPO, encoding: 'utf8', shell: win, input: '', timeout: 300_000,
+    cwd: plugin, encoding: 'utf8', shell: win, input: '', timeout: 300_000,
   });
   assert.equal(r.error, undefined, String(r.error));
   const out = `${r.stdout}\n${r.stderr}`;

@@ -51,6 +51,7 @@ claude plugin eval . --runs 1 --max-cost-usd 2
 - 결과는 `evals/results/<시각>/` 에 쌓이며 `.gitignore` 에 들어 있다.
 - 파일 형식만 확인할 때(비용 없음): `claude plugin eval . --runs 1 --max-cost-usd 0` — 모든 사례를 읽어 들이고,
   읽지 못한 사례가 있으면 `Couldn't load` 를 출력한 뒤 실행 없이 끝난다.
+- `claude plugin eval .` 은 대상 아래의 플러그인도 모두 읽으므로, `.harness/wt/` 에 worktree 가 있으면 그 사본까지 읽어 사례가 두 배가 되고(`cases share the name` 경고) 비용도 두 배가 된다. 먼저 `harness worktree prune` 으로 정리하거나 worktree 가 없는 체크아웃에서 돌린다.
 
 ## 비용과 시점
 
