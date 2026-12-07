@@ -1,0 +1,54 @@
+{
+  "id": "F199",
+  "title": "이미 passed 인 기능의 verify 는 vacuity 검사를 건너뛴다 — 기능의 fix 를 `harness verify F{n}` 으로 확인하면 그 기능의 new 기준은 base(이미 기능이 들어간 코드)에서도 통과하므로 지금은 모두 vacuous 로 FAIL 이 된다. merge-base 의 features.json 에서 그 기능의 status 가 passed 이면 new 기준의 base vacuity 실행을 하지 않고 head 결과로만 판정하며, 출력에 그 사실을 알린다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "merge-base 의 features.json 에서 status 가 passed 인 기능을 verify 하면, base 에서도 통과하는 new:true 기준이 vacuous 가 아니고(pass true, vacuous false) verify 결과가 pass 이며, 결과 warnings 에 'vacuity skipped' 와 기능 id 가 든 문장이 있다",
+      "check": "node test/t.mjs \"F199 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "merge-base 에서 status 가 passed 가 아닌 기능(approved·in_progress, 또는 head 에서만 passed 로 바뀐 경우)은 지금처럼 base 에서 통과하는 new:true 기준이 vacuous 로 fail 이다",
+      "check": "node test/t.mjs \"F199 AC-2\"",
+      "new": false,
+      "new_reason": "a regression guard: vacuity of a feature that is not passed on base is today's behaviour, so the test passes on base too"
+    },
+    {
+      "id": "AC-3",
+      "criterion": "기존 vacuity 테스트가 그대로 통과한다: F3 AC-6 과 F94 AC-3",
+      "check": "node test/t.mjs \"F3 AC-6\" && node test/t.mjs \"F94 AC-3\"",
+      "new": false,
+      "new_reason": "a regression guard: these tests pass on base and must keep passing"
+    },
+    {
+      "id": "AC-4",
+      "criterion": "docs/SPEC.md §6.3 에 merge-base 에서 passed 인 기능은 vacuity 실행을 건너뛴다는 문장이 있다('vacuity' 와 'passed' 와 'merge-base' 가 한 줄에 있다)",
+      "check": "node -e \"const s=require('fs').readFileSync('docs/SPEC.md','utf8');const i=s.indexOf('### 6.3');const sec=s.slice(i,s.indexOf('\\n### ',i+5));process.exit(sec.split('\\n').some(l=>l.includes('vacuity')&&l.includes('passed')&&l.includes('merge-base')&&l.includes('건너'))?0:1)\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "merge-base 에 features.json 이 없거나 JSON 으로 읽히지 않거나 그 기능 항목이 없으면 예외 없이 지금처럼 vacuity 를 검사한다",
+      "check": "node test/t.mjs \"F199 ES-1\"",
+      "new": false,
+      "new_reason": "today's verify already checks vacuity in these cases, so the test passes on base too; it guards the new status lookup"
+    }
+  ],
+  "out_of_scope": [
+    "run 의 post-merge verify 의 vacuity 재사용 규칙 변경",
+    "passed 가 아닌 기능의 vacuity 규칙 변경",
+    "harness eval 이 passed 기능을 거부하는 규칙 변경"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-07T05:02:00.733Z",
+    "hash": "482c2e29b976b7eab62e7ab4c07e1b76651b4d9d68fecb4b9b3a3eacd53eede3"
+  }
+}

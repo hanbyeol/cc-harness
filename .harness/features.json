@@ -1631,6 +1631,13 @@
       ],
       "status": "passed",
       "eval_round": 1
+    },
+    {
+      "id": "F199",
+      "title": "verify skips the vacuity runs of a feature already passed on the merge-base (fix verification)",
+      "security_tier": "standard",
+      "depends_on": [],
+      "status": "approved"
     }
   ]
 }
