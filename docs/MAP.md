@@ -52,6 +52,7 @@ A test (`F112 AC-6`) fails when a file is missing here or when an entry names a 
 - lib/adapters/common.mjs — shared adapter machinery: process invocation, output extraction, never-throwing run
 - lib/adapters/claude.mjs — Claude Code CLI adapter
 - lib/adapters/codex.mjs — Codex CLI adapter (flags measured against codex-cli 0.174.0)
+- lib/adapters/cursor.mjs — Cursor CLI adapter (cursor-agent, flags measured against 2026.12.04)
 - lib/adapters/gemini.mjs — Gemini CLI adapter
 - lib/adapters/generic.mjs — configurable adapter for any headless CLI that reads its prompt on stdin
 
