@@ -205,7 +205,8 @@ test('F97 AC-8 verdict reviews name adapter and model only, never the effort', a
     const rv = saved.reviews[role];
     assert.equal(Object.hasOwn(rv, 'effort'), false, role);
     const rest = Object.keys(rv).filter((k) => k !== 'scores' && k !== 'reasked').sort();
-    assert.deepEqual(rest, ['adapter', 'model'], role);
+    // served_model (what actually answered) is recorded next to the requested model since F202 AC-4.
+    assert.deepEqual(rest, ['adapter', 'model', 'served_model'], role);
     assert.deepEqual([rv.adapter, rv.model], ['claude', model]);
   }
 });

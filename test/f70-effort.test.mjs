@@ -143,11 +143,11 @@ test('F70 AC-2 claude adapter: without effort the arguments are exactly the pre-
   // F157 adds the file writing tools to the read-only list.
   const READ_ONLY_OFF = ['Workflow', 'ScheduleWakeup', 'Skill', 'ReportFindings', 'ListAgents', 'Agent', 'CronCreate', 'CronDelete', 'CronList', 'RemoteTrigger', 'PushNotification', 'SendMessage', 'DesignSync', 'EnterWorktree', 'ExitWorktree', 'Edit', 'Write', 'NotebookEdit'];
   assert.deepEqual(claude.buildArgs({ readOnly: false, budgetUsd: 2, model: 'm' }),
-    [...LEAN, '--permission-mode', 'auto', '--disallowedTools', ...DENY, 'Workflow', 'Skill', 'ReportFindings', 'ListAgents', 'Agent', 'CronCreate', 'CronDelete', 'CronList', 'RemoteTrigger', 'PushNotification', 'SendMessage', 'DesignSync', 'EnterWorktree', 'ExitWorktree',
+    [...LEAN, '--tools', 'Bash,Read,Edit,Write,NotebookEdit,Glob,Grep,WebFetch,WebSearch,Monitor,ScheduleWakeup,TaskStop,ToolSearch', '--permission-mode', 'auto', '--disallowedTools', ...DENY, 'Workflow', 'Skill', 'ReportFindings', 'ListAgents', 'Agent', 'CronCreate', 'CronDelete', 'CronList', 'RemoteTrigger', 'PushNotification', 'SendMessage', 'DesignSync', 'EnterWorktree', 'ExitWorktree',
       '--output-format', 'json', '--max-budget-usd', '2', '--model', 'm']);
   assert.deepEqual(claude.buildArgs({ readOnly: true, schema: { type: 'object' }, model: 'm', effort: null }),
-    [...LEAN, '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json', '--json-schema', '{"type":"object"}', '--model', 'm']);
-  const req = [...LEAN.slice(0, 4), '--permission-mode=plan', '--disallowedTools', '--output-format=json'];
+    [...LEAN, '--tools', 'Bash,Read,Glob,Grep,WebFetch,WebSearch,Monitor,TaskStop,ToolSearch', '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json', '--json-schema', '{"type":"object"}', '--model', 'm']);
+  const req = [...LEAN.slice(0, 4), '--permission-mode=plan', '--tools', '--disallowedTools', '--output-format=json'];
   assert.deepEqual(claude.requiredFlags({ readOnly: true, model: 'm' }), [...req, '--model']);
   assert.deepEqual(claude.requiredFlags({ readOnly: true, model: 'm', effort: 'low' }), [...req, '--model', '--effort']);
   // With effort, the rest is unchanged.
