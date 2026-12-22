@@ -99,6 +99,9 @@ test('F4 AC-1 generic refuses a read-only call when no read_only_command is conf
 const DENY_ARGS = ['Bash(git push:*)', 'Bash(git reset --hard:*)', 'Bash(rm -rf /:*)', 'Bash(rm -rf ~:*)', 'Bash(sudo:*)', 'Bash(harness:*)', 'Bash(cc-harness:*)', 'Bash(npx cc-harness:*)', 'Bash(npx github:hanbyeol/cc-harness:*)', 'Bash(node bin/harness.mjs:*)'];
 // No MCP servers or skills in a role session, and the tools the role never uses denied (F86).
 const LEAN = ['-p', '--strict-mcp-config', '--disable-slash-commands', '--settings', '{"disableAllHooks":true,"autoMemoryEnabled":false}'];
+// F201 adds the built-in tool allow list after --settings.
+const TOOLS_WRITE = ['--tools', 'Bash,Read,Edit,Write,NotebookEdit,Glob,Grep,WebFetch,WebSearch,Monitor,ScheduleWakeup,TaskStop,ToolSearch'];
+const TOOLS_READ = ['--tools', 'Bash,Read,Glob,Grep,WebFetch,WebSearch,Monitor,TaskStop,ToolSearch'];
 const BUILDER_OFF = ['Workflow', 'Skill', 'ReportFindings', 'ListAgents', 'Agent', 'CronCreate', 'CronDelete', 'CronList', 'RemoteTrigger', 'PushNotification', 'SendMessage', 'DesignSync', 'EnterWorktree', 'ExitWorktree'];
 const READ_ONLY_OFF = ['Workflow', 'ScheduleWakeup', 'Skill', 'ReportFindings', 'ListAgents', 'Agent', 'CronCreate', 'CronDelete', 'CronList', 'RemoteTrigger', 'PushNotification', 'SendMessage', 'DesignSync', 'EnterWorktree', 'ExitWorktree', 'Edit', 'Write', 'NotebookEdit'];
 
@@ -106,17 +109,17 @@ test('F4 AC-2 claude builder: -p, auto mode, native deny list, json output, sche
   const a = adapters().claude;
   assert.deepEqual(DENY, DENY_ARGS);
   assert.deepEqual(a.buildArgs({ readOnly: false }),
-    [...LEAN, '--permission-mode', 'auto', '--disallowedTools', ...DENY_ARGS, ...BUILDER_OFF, '--output-format', 'json']);
+    [...LEAN, ...TOOLS_WRITE, '--permission-mode', 'auto', '--disallowedTools', ...DENY_ARGS, ...BUILDER_OFF, '--output-format', 'json']);
   assert.deepEqual(a.buildArgs({ readOnly: false, schema: SCHEMA, budgetUsd: 2.5, model: 'opus' }),
-    [...LEAN, '--permission-mode', 'auto', '--disallowedTools', ...DENY_ARGS, ...BUILDER_OFF, '--output-format', 'json',
+    [...LEAN, ...TOOLS_WRITE, '--permission-mode', 'auto', '--disallowedTools', ...DENY_ARGS, ...BUILDER_OFF, '--output-format', 'json',
       '--json-schema', JSON.stringify(SCHEMA), '--max-budget-usd', '2.5', '--model', 'opus']);
 });
 
 test('F4 AC-2 claude readOnly: -p, plan mode, json output', () => {
   const a = adapters().claude;
-  assert.deepEqual(a.buildArgs({ readOnly: true }), [...LEAN, '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json']);
+  assert.deepEqual(a.buildArgs({ readOnly: true }), [...LEAN, ...TOOLS_READ, '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json']);
   assert.deepEqual(a.buildArgs({ readOnly: true, schema: SCHEMA, budgetUsd: 1, model: 'sonnet' }),
-    [...LEAN, '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json', '--json-schema', JSON.stringify(SCHEMA),
+    [...LEAN, ...TOOLS_READ, '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json', '--json-schema', JSON.stringify(SCHEMA),
       '--max-budget-usd', '1', '--model', 'sonnet']);
 });
 
