@@ -1,0 +1,79 @@
+{
+  "id": "F200",
+  "title": "대화형 harness eval 의 independence 는 실제 builder 모델로 판정한다 — 지금은 config 의 builder 모델을 썼다고 가정해, 세션 모델이 직접 만든 기능도 cross-model 로 기록된다(F165 이후 판정 42건 중 35건이 대화형). `--builder-model` 로 실제 모델을 받고, 없으면 unknown 으로 기록하며, 스킬은 config 의 builder 모델로 서브에이전트를 띄운다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "`harness eval F<n> --builder-model <m>` 은 config 의 builder 모델 대신 <m> 으로 판정한다: config 의 builder 가 claude-sonnet-5-6, evaluator 가 claude-opus-5-6 일 때 --builder-model claude-opus-5-6 은 fresh-context, --builder-model claude-sonnet-5-6 은 cross-model 이 출력과 verdict 파일의 independence 에 남는다",
+      "check": "node test/t.mjs \"F200 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "`--builder-model` 없는 `harness eval` 은 출력·verdict 파일·eval/verdict 이벤트의 independence 가 unknown 이고, 출력에 `--builder-model` 을 안내하는 줄이 있다. verdict·status 기록은 independence 값과 상관없이 같다",
+      "check": "node test/t.mjs \"F200 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "verdict 파일의 `builder_models` 는 --builder-model 로 받은 값의 배열이고(옵션을 여러 번 주면 모두, 준 순서대로), 옵션이 없으면 빈 배열이다. 여러 값 중 하나라도 evaluator 모델과 같으면 fresh-context 다",
+      "check": "node test/t.mjs \"F200 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "--builder-model 의 비교는 별칭과 접미사를 같은 모델로 본다: 값 opus 와 evaluator claude-opus-5-6, 값 claude-opus-5-6[1m] 과 evaluator claude-opus-5-6 은 fresh-context, 값 sonnet 과 evaluator claude-opus-5-6, 값 claude-opus-5-5 와 evaluator claude-opus-5-6 은 cross-model 이다",
+      "check": "node test/t.mjs \"F200 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "`harness run` 의 판정은 그대로다: run 이 넘긴 builder 모델로 fresh-context 와 cross-model 을 정한다(F28 AC-4 테스트)",
+      "check": "node test/t.mjs \"F28 AC-4\"",
+      "new": false,
+      "new_reason": "a regression guard: the run already passes the models it called, so these tests pass on base and must keep passing"
+    },
+    {
+      "id": "AC-6",
+      "criterion": "skills/build/SKILL.md 와 skills/auto/SKILL.md 는 builder 서브에이전트를 config `roles.builder` 의 모델(by_tier·escalate 포함)로 띄우라고 하고, `harness eval F{n} --builder-model` 에 실제로 만든 모델을 넘기라고 하며, 세션이 직접 만들었으면 세션 자신의 모델을 넘기라고 한다",
+      "check": "node test/t.mjs \"F200 AC-6\"",
+      "new": true
+    },
+    {
+      "id": "AC-7",
+      "criterion": "docs/SPEC.md §7 의 independence 항목(5.)에 `--builder-model`, `unknown`, `builder_models` 의 뜻이 있고, `harness eval --help` 에 `--builder-model <m>` 이 있다",
+      "check": "node test/t.mjs \"F200 AC-7\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "--builder-model 에 값이 없거나, 값이 `-` 로 시작하거나 공백·제어 문자를 담으면 어댑터 호출 없이 exit 2 이고 verdict 파일이 생기지 않으며, 메시지에 --builder-model 이 있다",
+      "check": "node test/t.mjs \"F200 ES-1\"",
+      "new": true
+    },
+    {
+      "id": "ES-2",
+      "criterion": "builder_models 와 independence unknown 이 없는 기존 verdict 파일이 있는 기능도 다음 라운드를 평가할 수 있고, 기존 파일의 바이트는 바뀌지 않는다",
+      "check": "node test/t.mjs \"F200 ES-2\"",
+      "new": false,
+      "new_reason": "today every verdict lacks these keys and is read without error, so the test passes on base; it guards reading old records"
+    }
+  ],
+  "out_of_scope": [
+    "기존 verdict 의 independence 소급 수정",
+    "세션 모델 자동 감지(CLI 가 넘기지 않는다 — 호출자가 말한 값을 믿는다, 위협 모델 D1)",
+    "independence 값으로 판정을 막거나 점수를 바꾸는 것",
+    "config 의 역할 모델을 5.6 으로 바꾸는 것",
+    "doctor 의 independence 계산 변경"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-22T05:13:37.545Z",
+    "hash": "8df99102613c0eee2e9cdee66aa9fa7639507c38bbe43daebd319e89fa8e8042"
+  }
+}

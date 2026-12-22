@@ -1639,6 +1639,29 @@
       "depends_on": [],
       "status": "passed",
       "eval_round": 1
+    },
+    {
+      "id": "F200",
+      "title": "harness eval --builder-model: interactive independence from the real builder model, unknown when not given",
+      "security_tier": "standard",
+      "depends_on": [
+        "F202"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "F201",
+      "title": "claude adapter: --tools allow list, schema_enforcement_failed, measured against 2.1.354",
+      "security_tier": "standard",
+      "depends_on": [],
+      "status": "approved"
+    },
+    {
+      "id": "F202",
+      "title": "role models as version-free aliases; doctor warns about pinned versions",
+      "security_tier": "standard",
+      "depends_on": [],
+      "status": "approved"
     }
   ]
 }

@@ -1,0 +1,86 @@
+{
+  "id": "F201",
+  "title": "claude 어댑터를 Claude Code 2.1.354 와 5.6 모델에 맞춘다 — 역할 세션의 내장 도구를 `--tools` 허용 목록으로 고정하고(지금은 SavePlugin·McpTaskCheck 처럼 새로 생긴 도구가 그대로 노출된다), stop_reason schema_enforcement_failed 를 처리하고, 실측 기준(help fixture·CI 고정 버전)을 2.1.354 로 올린다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "builder 인자에 `--tools` 가 한 번 있고 값은 쉼표로 이은 한 인자이며 도구 집합이 정확히 Bash·Read·Edit·Write·NotebookEdit·Glob·Grep·WebFetch·WebSearch·Monitor·ScheduleWakeup·TaskStop·ToolSearch 다",
+      "check": "node test/t.mjs \"F201 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "읽기 전용 역할 인자의 `--tools` 집합은 정확히 Bash·Read·Glob·Grep·WebFetch·WebSearch·Monitor·TaskStop·ToolSearch 다(Edit·Write·NotebookEdit·ScheduleWakeup 없음). StructuredOutput 은 CLI 가 --json-schema 로 스스로 넣으므로 목록에 없다",
+      "check": "node test/t.mjs \"F201 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "requiredFlags 가 builder 와 읽기 전용 모두에서 `--tools` 를 요구해, --tools 가 없는 help 에는 missingFlags 가 `--tools` 를 돌려준다",
+      "check": "node test/t.mjs \"F201 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "test/fixtures/help/claude-2.1.354.txt 가 있고 두 역할의 requiredFlags(schema·budget·model·effort 포함)가 `--tools` 를 담고 모두 그 help 안에 있다",
+      "check": "node test/t.mjs \"F201 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "stop_reason 이 schema_enforcement_failed 인 result wrapper 는 exit 0 이고 result 에 JSON 으로 읽히는 텍스트가 있어도 ok false, error no_json 이고, detail 에 schema_enforcement_failed 가 있으며 json 은 null 이다",
+      "check": "node test/t.mjs \"F201 AC-5\"",
+      "new": true
+    },
+    {
+      "id": "AC-6",
+      "criterion": "evaluator 의 첫 응답이 schema_enforcement_failed 면 한 번만 다시 묻고, 두 번째 응답이 정상이면 그 판정이 기록된다. 두 번 다 실패하면 eval_error 다",
+      "check": "node test/t.mjs \"F201 AC-6\"",
+      "new": true
+    },
+    {
+      "id": "AC-7",
+      "criterion": ".github/workflows/ci.yml 의 plugin-validate job 이 @anthropic-ai/claude-code@2.1.354 를 설치한다",
+      "check": "node test/t.mjs \"F201 AC-7\"",
+      "new": true
+    },
+    {
+      "id": "AC-8",
+      "criterion": "docs/SPEC.md §10 에 `--tools` 허용 목록과 schema_enforcement_failed 의 처리, 버전 2.1.354 가 있다",
+      "check": "node test/t.mjs \"F201 AC-8\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [
+    {
+      "id": "SC-1",
+      "criterion": "허용 목록을 더해도 기존 거부 목록과 권한 모드는 그대로다: builder 는 auto 와 DENY 전체, 읽기 전용은 plan 과 Edit·Write·NotebookEdit 거부를 넘긴다(F152 SC-2, F153 SC-2, F157 테스트)",
+      "check": "node test/t.mjs \"F152 SC-2\" && node test/t.mjs \"F153 SC-2\" && node test/t.mjs \"F157\"",
+      "new": false,
+      "new_reason": "a regression guard: the deny lists and modes hold on base and must not change"
+    }
+  ],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "usage_limit·refusal wrapper 의 분류는 그대로다: 사용량 제한은 usage_limit, 거부는 refusal 이다(F153 ES-2, F152 ES-2 테스트)",
+      "check": "node test/t.mjs \"F153 ES-2\" && node test/t.mjs \"F152 ES-2\"",
+      "new": false,
+      "new_reason": "a regression guard: both classifications hold on base and must keep their order before the new one"
+    }
+  ],
+  "out_of_scope": [
+    "config 의 역할 모델·effort 변경",
+    "역할 프롬프트 변경",
+    "schema_enforcement_failed 의 실제 재현(CLI 가 이 값을 어떻게 넘기는지는 미실측 — wrapper 의 stop_reason 에 그대로 온다고 가정)",
+    "2.1.354 이전 fixture 삭제",
+    "codex·cursor·gemini·generic 어댑터의 도구 목록"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-22T05:13:37.545Z",
+    "hash": "3b53626eb0a724f03ede1f2f0fae6577839d1f1dbd8ed690da9f7f751ed7c7ed"
+  }
+}

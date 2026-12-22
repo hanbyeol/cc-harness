@@ -1,0 +1,73 @@
+{
+  "id": "F202",
+  "title": "역할 모델을 버전 없는 별칭(haiku·sonnet·opus·fable)으로 쓸 수 있게 한다 — 버전을 박은 config 는 CLI 와 모델이 올라가도 옛 모델에 머문다. 별칭은 지금도 CLI 에 전달되지만 매 호출 served model 불일치 경고가 나고, 독립성·effort 통계가 문자열 비교라 틀린다. 별칭을 정식으로 지원하고 doctor 가 고정된 버전을 알린다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "요청 모델이 별칭이면 같은 계열의 served model 은 불일치가 아니다: sonnet 요청에 claude-sonnet-5-6 응답은 경고가 없고, opus 요청에 claude-haiku-5-5 응답은 불일치다. 별칭 뒤의 [1m] 은 무시한다",
+      "check": "node test/t.mjs \"F202 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "버전을 적은 요청의 불일치 판정은 그대로다: claude-opus-5-5 요청에 claude-opus-5-6 응답은 불일치다",
+      "check": "node test/t.mjs \"F202 AC-2\"",
+      "new": false,
+      "new_reason": "a regression guard: a pinned request is compared exactly today and must stay so"
+    },
+    {
+      "id": "AC-3",
+      "criterion": "independence 는 별칭과 같은 계열의 전체 이름을 같은 모델로 본다: builder sonnet 과 evaluator claude-sonnet-5-6 은 fresh-context, builder sonnet 과 evaluator opus 는 cross-model, builder claude-opus-5-5 와 evaluator claude-opus-5-6 은 cross-model 이다",
+      "check": "node test/t.mjs \"F202 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "verdict 의 reviews.evaluator 와 reviews.security-reviewer 에 요청한 `model` 과 함께 실제로 응답한 `served_model` 이 남는다(모르면 null)",
+      "check": "node test/t.mjs \"F202 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "harness stats 의 effort 제안은 config 모델이 별칭일 때 그 역할의 가장 최근 줄의 served_model 과 같은 줄만 비교한다: sonnet 으로 부른 claude-sonnet-5-5 줄과 claude-sonnet-5-6 줄은 한 묶음이 되지 않는다",
+      "check": "node test/t.mjs \"F202 AC-5\"",
+      "new": true
+    },
+    {
+      "id": "AC-6",
+      "criterion": "harness doctor 는 claude 역할 모델 값(model·by_tier·escalate·conflict_model·refusal_model)이 버전을 담은 claude-<계열>-<숫자> 이면 그 config 키와 대신 쓸 별칭을 알리는 경고를 내고, 별칭이거나 미설정이면 그 경고가 없다. exit code 는 이 경고로 바뀌지 않는다",
+      "check": "node test/t.mjs \"F202 AC-6\"",
+      "new": true
+    },
+    {
+      "id": "AC-7",
+      "criterion": "docs/SPEC.md §10 에 별칭의 뜻(계열의 최신 모델, CLI 가 정한다)과 별칭 권장, 버전 고정이 필요한 경우(재현·측정)가 있다",
+      "check": "node test/t.mjs \"F202 AC-7\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "served model 을 모르거나(null) 계열 이름이 없는 모델(gpt-5, m1)이면 예외 없이 지금처럼 문자열로 비교한다",
+      "check": "node test/t.mjs \"F202 ES-1\"",
+      "new": false,
+      "new_reason": "string comparison is today's behaviour for these values; it guards the new alias path"
+    }
+  ],
+  "out_of_scope": [
+    "이 저장소와 다른 프로젝트의 config.json 수정(사용자 승인 후 따로 한다)",
+    "config 를 자동으로 바꾸는 명령",
+    "DEFAULTS 의 역할 배정 변경",
+    "codex·cursor·gemini 모델 이름의 별칭",
+    "새 모델이 나왔을 때의 자동 재평가"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-22T05:13:37.545Z",
+    "hash": "9c2d61ebbca7780b0336c75b998fbc6d765cec11602008851904a4261f68138d"
+  }
+}
