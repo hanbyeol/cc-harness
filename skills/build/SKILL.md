@@ -50,6 +50,12 @@ verdict in `.harness/verdicts/` and start with its blocking findings: each has a
 In Claude Code you can delegate this step to the `builder` subagent; elsewhere, follow
 `agents/builder.md` yourself.
 
+## Builder model
+Start each `builder` subagent with the model of config `roles.builder`
+(`by_tier` for the contract's `security_tier` first; from round 2 on `escalate` when it is set).
+When the subagent tool takes only aliases, pass the alias of that model's family. Keep note of the
+model that actually built each round: `harness eval` needs it (step 4).
+
 ## 2. Test first, per criterion
 1. Write the test named after the criterion id and run it: it should fail, for the reason
    the criterion describes.
@@ -78,8 +84,10 @@ criterion's `check` (new criteria must fail on the base). Fix failures and run i
 A result marked flaky counts as a failure: make the test deterministic.
 
 ## 4. Evaluate
-When verify passes, run `harness eval F{n}`. A separate read-only session scores the work,
-and the core decides the verdict. You do not grade your own work, and you do not change
+When verify passes, run `harness eval F{n} --builder-model <model>` with the model that actually built
+the feature (repeat the option for each model used, earlier rounds included). When this session built it
+itself, pass the session's own model. Without the option independence is recorded as `unknown`.
+A separate read-only session scores the work, and the core decides the verdict. You do not grade your own work, and you do not change
 the verdict.
 
 The core records the feature status from the verdict (the output ends with a `status:` line),
@@ -93,7 +101,7 @@ with the same convergence rules as `harness run`:
   was not blocking in the previous round blocks now), `stall` (the blocking set did not
   shrink), or `rounds` (the last round, `max_rounds`, failed).
 - **needs-human** → `blocked` (`needs_human`). **eval_error** once leaves the status as it
-  is — run `harness eval F{n}` again; twice in a row → `blocked` (`eval_error`).
+  is — run the same `harness eval` command again; twice in a row → `blocked` (`eval_error`).
 
 When the feature is `blocked`, stop. Show the user the reason and the re-scoping options the
 core wrote to `.harness/backlog.json` (split, rewrite a criterion, accept the risk). To record the user's choice run `harness decide F{n}` with `--split`, `--rewrite` or

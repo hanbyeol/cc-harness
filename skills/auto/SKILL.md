@@ -21,11 +21,16 @@ Run it repeatedly with `/loop /cc-harness:auto`; each invocation is one pass. Th
    all in one message so they run at the same time. Start each with subagent_type
    `cc-harness:builder`, never as a fork (subagent_type `fork` or any subagent that inherits this
    conversation): a builder gets only the contract and its worktree.
+   Start each `builder` subagent with the model of config `roles.builder` (`by_tier` for the
+   contract's `security_tier` first; from round 2 on `escalate` when it is set; an alias of its
+   family when the subagent tool takes only aliases).
    In a CLI with no subagent tool (Codex CLI, Cursor), do not start builders: build each feature
    in this session, one worktree at a time, by the `build` skill, then run `harness verify F{n}`
-   and `harness eval F{n}` on it.
+   and `harness eval` (step 3) on it.
 3. When a builder returns, run `harness verify F{n}` in its worktree; fix a failed verify and
-   run it again. Then `harness eval F{n}` (a separate context decides the verdict, never you).
+   run it again. Then `harness eval F{n} --builder-model <model>` with the model that actually built the
+   feature, repeated for each model used (a separate context decides the verdict, never you). When
+   this session built it or fixed it itself, pass the session's own model too.
 4. `passed`: run `harness merge-check F{n}` in its worktree. When it is not 0, do not merge:
    revert the changes made after eval, or ask the user. When it is 0, merge the feature branch
    into the base branch and push it — no pull request, no force-push — then run
