@@ -163,6 +163,11 @@ test('F200 ES-1 a missing or unsafe --builder-model exits 2 before any adapter c
     assert.match(r.err, /--builder-model/, JSON.stringify(args));
   }
   assert.equal(fs.existsSync(path.join(dir, '.harness', 'verdicts')), false);
+
+  // Contrast: a safe value is accepted and reaches the adapter.
+  const good = await evalCmd(dir, flags(BUILDER));
+  assert.equal(good.code, 0, good.err);
+  assert.equal(good.calls, 1);
 });
 
 test('F200 ES-2 an old verdict without builder_models does not stop the next round and keeps its bytes', async () => {

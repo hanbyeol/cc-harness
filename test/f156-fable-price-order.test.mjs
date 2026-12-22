@@ -40,7 +40,7 @@ test('F156 AC-3: fable is not cheaper than opus', () => {
 
 test('F156 AC-4: docs/SPEC.md gives the price order fable > opus > sonnet > haiku', () => {
   const spec = fs.readFileSync(path.join(REPO, 'docs', 'SPEC.md'), 'utf8');
-  const para = spec.split('\n').find((l) => l.includes('builder_model'));
+  const para = spec.split('\n').find((l) => /builder_model(?!s)/.test(l));
   assert.ok(para, 'the builder_model paragraph');
   assert.ok(para.includes('fable > opus > sonnet > haiku'), 'the new order');
   assert.ok(!spec.includes('opus > sonnet > haiku 이고'), 'the old order sentence is gone');
