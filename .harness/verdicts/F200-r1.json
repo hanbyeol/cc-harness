@@ -1,0 +1,39 @@
+{
+  "feature": "F200",
+  "round": 1,
+  "verdict": "pass",
+  "score": 9,
+  "scores": {
+    "functionality": 9,
+    "quality": 9,
+    "security": 9,
+    "errors": 9,
+    "tests": 9
+  },
+  "threshold": 7,
+  "security_tier": "standard",
+  "verify_pass": true,
+  "blocking": [],
+  "backlogged": [],
+  "independence": "cross-model",
+  "costUsd": 0.4323394,
+  "contract_hash": "8df99102613c0eee2e9cdee66aa9fa7639507c38bbe43daebd319e89fa8e8042",
+  "contract_round": 1,
+  "tree": "4da44a4d046aeebf638f1c894981be884ed1b9bc",
+  "reviews": {
+    "evaluator": {
+      "scores": {
+        "functionality": 9,
+        "quality": 9,
+        "security": 9,
+        "errors": 9,
+        "tests": 9
+      },
+      "reasked": false,
+      "adapter": "claude",
+      "model": "opus"
+    }
+  },
+  "at": "2026-12-22T07:31:38.493Z",
+  "origin": "run"
+}

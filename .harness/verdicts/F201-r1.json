@@ -1,0 +1,39 @@
+{
+  "feature": "F201",
+  "round": 1,
+  "verdict": "pass",
+  "score": 8,
+  "scores": {
+    "functionality": 9,
+    "quality": 8,
+    "security": 9,
+    "errors": 9,
+    "tests": 9
+  },
+  "threshold": 7,
+  "security_tier": "standard",
+  "verify_pass": true,
+  "blocking": [],
+  "backlogged": [],
+  "independence": "cross-model",
+  "costUsd": 0.5452404000000001,
+  "contract_hash": "3b53626eb0a724f03ede1f2f0fae6577839d1f1dbd8ed690da9f7f751ed7c7ed",
+  "contract_round": 1,
+  "tree": "ae5825eb72e184696045bc3788c26f9d7fc088ea",
+  "reviews": {
+    "evaluator": {
+      "scores": {
+        "functionality": 9,
+        "quality": 8,
+        "security": 9,
+        "errors": 9,
+        "tests": 9
+      },
+      "reasked": false,
+      "adapter": "claude",
+      "model": "opus"
+    }
+  },
+  "at": "2026-12-22T05:55:09.331Z",
+  "origin": "run"
+}
