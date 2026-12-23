@@ -1668,7 +1668,7 @@
       "title": "default effort for claude roles that set none (reviewers high, builder medium/high)",
       "security_tier": "standard",
       "depends_on": [],
-      "status": "approved"
+      "status": "passed"
     },
     {
       "id": "F204",
@@ -1677,7 +1677,7 @@
       "depends_on": [
         "F203"
       ],
-      "status": "approved"
+      "status": "passed"
     }
   ]
 }
