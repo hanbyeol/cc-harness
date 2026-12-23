@@ -117,9 +117,9 @@ test('F4 AC-2 claude builder: -p, auto mode, native deny list, json output, sche
 
 test('F4 AC-2 claude readOnly: -p, plan mode, json output', () => {
   const a = adapters().claude;
-  assert.deepEqual(a.buildArgs({ readOnly: true }), [...LEAN, ...TOOLS_READ, '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json']);
+  assert.deepEqual(a.buildArgs({ readOnly: true }), [...LEAN, ...TOOLS_READ, '--restricted', '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json']);
   assert.deepEqual(a.buildArgs({ readOnly: true, schema: SCHEMA, budgetUsd: 1, model: 'sonnet' }),
-    [...LEAN, ...TOOLS_READ, '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json', '--json-schema', JSON.stringify(SCHEMA),
+    [...LEAN, ...TOOLS_READ, '--restricted', '--permission-mode', 'plan', '--disallowedTools', ...READ_ONLY_OFF, '--output-format', 'json', '--json-schema', JSON.stringify(SCHEMA),
       '--max-budget-usd', '1', '--model', 'sonnet']);
 });
 

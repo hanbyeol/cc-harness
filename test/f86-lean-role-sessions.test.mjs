@@ -161,7 +161,7 @@ test('F86 AC-2 evaluator and security-reviewer: the fake claude gets the new fla
   assert.deepEqual(Object.keys(byRole).sort(), ['evaluator', 'security-reviewer']);
   const expected = {
     evaluator: ['--model', 'e1', '--effort', 'medium'],
-    'security-reviewer': ['--model', 's1'],
+    'security-reviewer': ['--model', 's1', '--effort', 'high'], // the F203 default
   };
   for (const [role, argv] of Object.entries(byRole)) {
     for (const f of NEW_FLAGS) assert.equal(argv.filter((a) => a === f).length, 1, `${role}: ${f} in ${JSON.stringify(argv)}`);
@@ -169,7 +169,7 @@ test('F86 AC-2 evaluator and security-reviewer: the fake claude gets the new fla
     for (const t of READ_ONLY_OFF) assert.ok(denied.includes(t), `${role}: ${t} denied: ${JSON.stringify(denied)}`);
     // The pre-feature read-only arguments, in their order, once the new ones are taken out.
     const rest = withoutTools(argv).filter((a) => !NEW_FLAGS.includes(a) && !SETTINGS_ARGS.includes(a) && a !== '--disallowedTools' && !denied.includes(a));
-    assert.deepEqual(rest, ['-p', '--permission-mode', 'plan', '--output-format', 'json', '--json-schema', JSON.stringify(OUTPUT_SCHEMA), ...expected[role]], role);
+    assert.deepEqual(rest, ['-p', '--restricted', '--permission-mode', 'plan', '--output-format', 'json', '--json-schema', JSON.stringify(OUTPUT_SCHEMA), ...expected[role]], role);
   }
 });
 
