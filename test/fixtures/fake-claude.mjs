@@ -5,7 +5,8 @@
 //               print the file named by FAKE_CLAUDE_AUTH and exit with FAKE_CLAUDE_AUTH_EXIT
 //               (default 0), or without FAKE_CLAUDE_AUTH act as an older CLI without `auth`
 //               (stderr, exit 1)
-//   otherwise   read stdin, print the file named by FAKE_CLAUDE_REPLY and exit with
+//   otherwise   append {args, cwd} as one JSON line to FAKE_CLAUDE_ARGV_LOG when set (F204);
+//               read stdin, print the file named by FAKE_CLAUDE_REPLY and exit with
 //               FAKE_CLAUDE_EXIT (default 0)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,7 @@ if (args[0] === '--version') {
   process.stdout.write(fs.readFileSync(process.env.FAKE_CLAUDE_AUTH, 'utf8'));
   process.exit(Number(process.env.FAKE_CLAUDE_AUTH_EXIT || 0));
 } else {
+  if (process.env.FAKE_CLAUDE_ARGV_LOG) fs.appendFileSync(process.env.FAKE_CLAUDE_ARGV_LOG, `${JSON.stringify({ args, cwd: process.cwd() })}\n`);
   for await (const _ of process.stdin) { /* drain */ }
   process.stdout.write(fs.readFileSync(process.env.FAKE_CLAUDE_REPLY, 'utf8'));
   process.exit(Number(process.env.FAKE_CLAUDE_EXIT || 0));

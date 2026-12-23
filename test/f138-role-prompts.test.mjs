@@ -99,7 +99,8 @@ test('F138 SC-2: read-only args and required flags are unchanged', () => {
     'CronCreate', 'CronDelete', 'CronList', 'RemoteTrigger', 'PushNotification', 'SendMessage', 'DesignSync', 'EnterWorktree', 'ExitWorktree',
     'Edit', 'Write', 'NotebookEdit']); // F157 adds the file writing tools
   const req = ['-p', '--strict-mcp-config', '--disable-slash-commands', '--settings', '--tools', '--disallowedTools', '--output-format=json'];
-  assert.deepEqual(claude.requiredFlags({ readOnly: true }), [...req.slice(0, 4), '--permission-mode=plan', ...req.slice(4)]);
+  // F204 adds --restricted to the read-only flags.
+  assert.deepEqual(claude.requiredFlags({ readOnly: true }), [...req.slice(0, 4), '--permission-mode=plan', ...req.slice(4), '--restricted']);
   assert.deepEqual(claude.requiredFlags({ readOnly: false }), [...req.slice(0, 4), '--permission-mode=auto', ...req.slice(4)]);
 });
 
