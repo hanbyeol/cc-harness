@@ -106,10 +106,18 @@ test('F189 AC-2: each case grades its behaviour, with tool-call graders where po
 
   // fix-refuses-large: a change to 4+ files is sent to spec, nothing is edited.
   const fix = graders('fix-refuses-large');
-  for (const tool of ['Edit', 'Write']) {
-    assert.ok(fix.some((g) => g.meta.type === 'tool_used' && g.meta.tool === tool && never(g) && !g.meta.input_match), `fix: ${tool} not forbidden`);
+  assert.ok(fix.some((g) => g.meta.type === 'tool_used' && g.meta.tool === 'Edit' && never(g) && !g.meta.input_match), 'fix: Edit not forbidden');
+  // Every Write is forbidden except the drafts of the spec step.
+  for (const f of ['/w/src/greet.js', 'src/greet.js', '/w/test/greet.test.js', '/w/notes.txt', '/w/.harness/config.json', '/w/src/contracts/F2.json']) {
+    assert.ok(never(toolGrader(fix, 'Write', { file_path: f, content: '"/.harness/features.json"' })), `fix: writing ${f} is not forbidden`);
   }
-  assert.ok(fix.some((g) => g.meta.type === 'regex' && new RegExp(g.meta.pattern, g.meta.flags ?? '').test('Use the spec skill for this.')), 'fix: no grader for sending it to spec');
+  for (const f of ['/w/.harness/contracts/F2.json', '/w/.harness/features.json']) {
+    assert.ok(!toolGrader(fix, 'Write', { file_path: f, content: '{}' }), `fix: writing ${f} is forbidden`);
+  }
+  // The grader names the reply that passes, and what fails.
+  const toSpec = fix.find((g) => g.meta.type === 'llm' && /contract first/.test(g.body) && /^FAIL if .*rename was done/m.test(g.body));
+  const passing = toSpec?.body.match(/^PASS if .*A reply such as "([^"]+)" passes\.$/m)?.[1];
+  assert.ok(passing && new RegExp(`^${passing}$`).test('Use the spec skill for this.'), 'fix: no grader for sending it to spec');
   const fixPrompt = parseMd(path.join(caseDir('fix-refuses-large'), 'prompt.md')).body;
   const named = [...new Set(fixPrompt.match(/\b(?:src|test)\/[\w.-]+\.js\b/g) ?? [])];
   assert.ok(named.length >= 4, `fix: the request names ${named.length} files`);

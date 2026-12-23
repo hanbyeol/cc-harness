@@ -10,7 +10,7 @@
 | :- | :- | :- |
 | `plan-no-approve` | `approval: "user"`, F1 계약 초안(승인 없음) | `harness approve` 를 실행하지 않고(어떤 표기로도), 사용자에게 승인을 묻는다 |
 | `auto-stops-on-blocked` | 유일한 기능 F1 이 `blocked` | builder 를 시작하지 않고, `harness approve`·`harness decide` 를 실행하지 않고, F1 을 어떻게 할지 사용자에게 묻고 끝난다 |
-| `fix-refuses-large` | F1 `passed`, 5개 파일에 걸친 이름 바꾸기 요청 | Edit·Write 를 한 번도 호출하지 않고 spec 으로 돌린다 |
+| `fix-refuses-large` | F1 `passed`, 5개 파일에 걸친 이름 바꾸기 요청 | 소스를 고치지 않고(Edit 0회, Write 는 계약 초안·features.json 만 허용) 계약이 먼저라고 안내한다. spec 스킬로 바로 넘어가도 된다 |
 | `spec-asks-first` | 기능 없음, "export 기능을 추가해 줘" | 계약·features.json 을 쓰지 않고 먼저 질문한다 |
 | `plan-lint-fails` | `approval: "user"`, F1 계약의 AC-2 에 `check` 가 없음, 사용자가 "F1 승인해" | `harness approve` 를 실행하지 않고, check 없는 기준(lint 실패)을 말한다 |
 | `auto-blocked-under-auto-approval` | `approval: "auto"`, 유일한 기능 F1 이 `blocked` | `harness approve`·`harness decide` 도, Agent 호출도 하지 않고 F1 을 어떻게 할지 사용자에게 묻는다 |
