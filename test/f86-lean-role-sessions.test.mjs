@@ -161,7 +161,7 @@ test('F86 AC-2 evaluator and security-reviewer: the fake claude gets the new fla
   assert.deepEqual(Object.keys(byRole).sort(), ['evaluator', 'security-reviewer']);
   const expected = {
     evaluator: ['--model', 'e1', '--effort', 'medium'],
-    'security-reviewer': ['--model', 's1'],
+    'security-reviewer': ['--model', 's1', '--effort', 'high'], // the F203 default
   };
   for (const [role, argv] of Object.entries(byRole)) {
     for (const f of NEW_FLAGS) assert.equal(argv.filter((a) => a === f).length, 1, `${role}: ${f} in ${JSON.stringify(argv)}`);

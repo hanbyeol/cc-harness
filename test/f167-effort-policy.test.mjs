@@ -135,6 +135,8 @@ const POLICY = {
 // ------------------------------------------------------------------ AC-1
 
 test('F167 AC-1 roleCall: effort_by_tier.<tier>, then effort, then null — for every role and tier', () => {
+  // F203: with neither key set, a claude role falls back to its default effort instead of null.
+  const fallback = (role, tier) => (role === 'builder' && tier === 'standard' ? 'medium' : 'high');
   for (const role of ROLES) {
     const both = resolveConfig({ roles: { [role]: { adapter: 'claude', effort: 'low', effort_by_tier: { critical: 'max', standard: 'medium' } } } });
     assert.equal(roleCall(both, role, { tier: 'critical' }).effort, 'max', role);
@@ -143,9 +145,9 @@ test('F167 AC-1 roleCall: effort_by_tier.<tier>, then effort, then null — for 
     assert.equal(roleCall(partial, role, { tier: 'critical' }).effort, 'high', role);
     assert.equal(roleCall(partial, role, { tier: 'standard' }).effort, 'low', `${role}: falls back to effort`);
     const tierOnly = resolveConfig({ roles: { [role]: { adapter: 'claude', effort_by_tier: { critical: 'high' } } } });
-    assert.equal(roleCall(tierOnly, role, { tier: 'standard' }).effort, null, `${role}: neither set`);
+    assert.equal(roleCall(tierOnly, role, { tier: 'standard' }).effort, fallback(role, 'standard'), `${role}: neither set`);
     const none = resolveConfig({ roles: { [role]: { adapter: 'claude' } } });
-    for (const tier of ['critical', 'standard']) assert.equal(roleCall(none, role, { tier }).effort, null, role);
+    for (const tier of ['critical', 'standard']) assert.equal(roleCall(none, role, { tier }).effort, fallback(role, tier), role);
   }
 });
 
@@ -221,8 +223,9 @@ test('F167 AC-6 doctor: tier effort lines and the builder escalate line; a plain
   assert.deepEqual(eff('evaluator'), ['    effort critical  high', '    effort standard  low']);
   assert.deepEqual(eff('security-reviewer'), ['    effort high'], 'unchanged without the new keys');
   const bare = await doctorOut({ roles: { builder: { adapter: 'claude', model: 'b1' }, evaluator: { adapter: 'claude', model: 'e1', effort_by_tier: { critical: 'high' } } } });
-  assert.deepEqual(roleBlock(bare.lines, 'builder').block.filter((l) => /effort/.test(l)), ['    effort not set']);
-  assert.deepEqual(roleBlock(bare.lines, 'evaluator').block.filter((l) => /effort/.test(l)), ['    effort critical  high', '    effort standard  not set']);
+  assert.deepEqual(roleBlock(bare.lines, 'builder').block.filter((l) => /effort/.test(l)),
+    ['    effort critical  high (default)', '    effort standard  medium (default)', '    effort escalate (r≥2)  high (default)']);
+  assert.deepEqual(roleBlock(bare.lines, 'evaluator').block.filter((l) => /effort/.test(l)), ['    effort critical  high', '    effort standard  high (default)']);
   const esc = await doctorOut({ roles: { builder: { adapter: 'claude', model: 'b1', effort: 'low', effort_escalate: 'high' } } });
   assert.deepEqual(roleBlock(esc.lines, 'builder').block.filter((l) => /effort/.test(l)),
     ['    effort critical  low', '    effort standard  low', '    effort escalate (r≥2)  high']);

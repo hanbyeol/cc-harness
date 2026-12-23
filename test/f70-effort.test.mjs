@@ -169,13 +169,15 @@ test('F70 AC-2 harness run: roles without effort get no --effort; the other argu
   for (const role of ['builder', 'security-reviewer']) {
     const argvs = a.calls.filter((c) => c.role === role).map((c) => c.argv);
     assert.equal(argvs.length, 1, role);
-    assert.ok(!argvs[0].includes('--effort'), `${role}: ${argvs[0].join(' ')}`);
+    // F203: a role without effort gets its default (the builder of a critical feature: high).
+    assert.equal(argOf(argvs[0], '--effort'), 'high', `${role}: ${argvs[0].join(' ')}`);
     assert.deepEqual(argvs, b.calls.filter((c) => c.role === role).map((c) => c.argv), role);
   }
-  assert.ok(b.calls.every((c) => !c.argv.includes('--effort')));
+  assert.ok(b.calls.every((c) => argOf(c.argv, '--effort') === 'high'));
   const ev = a.calls.find((c) => c.role === 'evaluator').argv;
   assert.equal(argOf(ev, '--effort'), 'low', 'only the role with effort gets --effort');
-  assert.deepEqual(ev.filter((x, i, all) => x !== '--effort' && all[i - 1] !== '--effort'), b.calls.find((c) => c.role === 'evaluator').argv);
+  const bare = (argv) => argv.filter((x, i, all) => x !== '--effort' && all[i - 1] !== '--effort');
+  assert.deepEqual(bare(ev), bare(b.calls.find((c) => c.role === 'evaluator').argv));
 });
 
 // ------------------------------------------------------------------ AC-3
@@ -220,13 +222,13 @@ test('F70 AC-4 harness run: metrics lines carry the effort passed (null when uns
   for (const l of lines) assert.ok(Object.hasOwn(l, 'effort'), JSON.stringify(l));
   const by = (step) => lines.filter((l) => l.step === step).map((l) => l.effort);
   assert.deepEqual(by('build'), ['high']);
-  assert.deepEqual(by('eval'), [null], 'the run eval line carries the evaluator effort (unset)');
+  assert.deepEqual(by('eval'), ['high'], 'the run eval line carries the evaluator effort (unset: the default)');
   assert.ok(by('verify').length >= 1 && by('verify').every((x) => x === null));
   assert.ok(by('merge').length >= 1 && by('merge').every((x) => x === null));
   const steps = readEvents(dir).events.filter((e) => e.type === 'step');
   const ev = (stage) => steps.filter((e) => e.stage === stage).map((e) => e.data.effort);
   assert.deepEqual(ev('build'), ['high']);
-  assert.deepEqual(ev('eval'), [null]);
+  assert.deepEqual(ev('eval'), ['high']);
   assert.deepEqual(ev('security'), ['max']);
 });
 
@@ -234,7 +236,7 @@ test('F70 AC-4 harness run: the eval metrics line carries the evaluator effort w
   const dir = repo([{ id: 'F1' }], { roles: { builder: { adapter: 'claude', model: 'b1' }, evaluator: { adapter: 'claude', model: 'e1', effort: 'medium' } } });
   await withFakeClaude(() => runIn(dir));
   const lines = metricLines(dir);
-  assert.deepEqual(lines.filter((l) => l.step === 'build').map((l) => l.effort), [null]);
+  assert.deepEqual(lines.filter((l) => l.step === 'build').map((l) => l.effort), ['medium']);
   assert.deepEqual(lines.filter((l) => l.step === 'eval').map((l) => l.effort), ['medium']);
   assert.deepEqual(readEvents(dir).events.filter((e) => e.type === 'step' && e.stage === 'eval').map((e) => e.data.effort), ['medium']);
 });
@@ -326,21 +328,21 @@ test('F70 AC-6 doctor: an "effort <value>" or "effort not set" line under each r
   const { code, lines } = await doctorOut({ roles: { builder: { adapter: 'claude', model: 'b1', effort: 'high' }, evaluator: { adapter: 'claude', model: 'e1' }, 'security-reviewer': { adapter: 'claude', model: 's1', effort: 'max' } } });
   assert.equal(code, 0, lines.join('\n'));
   assert.deepEqual(roleBlock(lines, 'builder').block.filter((l) => /effort/.test(l)), ['    effort high']);
-  assert.deepEqual(roleBlock(lines, 'evaluator').block.filter((l) => /effort/.test(l)), ['    effort not set']);
+  assert.deepEqual(roleBlock(lines, 'evaluator').block.filter((l) => /effort/.test(l)), ['    effort critical  high (default)', '    effort standard  high (default)']);
   assert.deepEqual(roleBlock(lines, 'security-reviewer').block.filter((l) => /effort/.test(l)), ['    effort max']);
   for (const role of ['builder', 'evaluator', 'security-reviewer']) assert.match(roleBlock(lines, role).line, /usable$/);
 });
 
 test('F70 AC-6 doctor: --effort is a required flag only for a role with effort; a claude without it is not usable there', async () => {
   const noEffort = CLAUDE_HELP.split('\n').filter((l) => !/^\s*--effort\b/.test(l)).join('\n');
-  const config = resolveConfig({ roles: { builder: { adapter: 'claude', model: 'b1', effort: 'high' }, evaluator: { adapter: 'claude', model: 'e1' } } });
+  const config = resolveConfig({ roles: { builder: { adapter: 'claude', model: 'b1', effort: 'high' }, custom: { adapter: 'claude', model: 'c1' } } });
   const r = await diagnose({ config, probe: PROBE(noEffort), env: {} });
   const builder = r.roles.find((x) => x.role === 'builder');
-  const evaluator = r.roles.find((x) => x.role === 'evaluator');
+  const custom = r.roles.find((x) => x.role === 'custom'); // no default effort (F203)
   assert.equal(builder.usable, false);
   assert.deepEqual(builder.missing, ['--effort']);
   assert.equal(builder.reason, '--help lacks --effort');
-  assert.equal(evaluator.usable, true, 'a role without effort does not need --effort');
+  assert.equal(custom.usable, true, 'a role without effort does not need --effort');
   const full = await diagnose({ config, probe: PROBE(CLAUDE_HELP), env: {} });
   assert.equal(full.roles.find((x) => x.role === 'builder').usable, true);
   const { code, lines } = await doctorOut({ roles: { builder: { adapter: 'claude', model: 'b1', effort: 'high' } } }, noEffort);
