@@ -1,0 +1,71 @@
+{
+  "id": "F203",
+  "title": "effort 를 정하지 않은 claude 역할에 기본 effort 를 넘긴다 — Claude Code 2.1.354 부터 Opus 5.6·Sonnet 5.6 은 medium 에서 시작하고 사용자 개인 설정도 섞이므로, evaluator·security-reviewer 가 의도치 않게 낮은 effort 로 도는 것을 막는다",
+  "security_tier": "standard",
+  "version": 1,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "criterion": "roleCall 은 effort·effort_by_tier 가 없는 claude evaluator 와 security-reviewer 에 critical·standard 모두 effort 'high' 를 돌려준다",
+      "check": "node test/t.mjs \"F203 AC-1\"",
+      "new": true
+    },
+    {
+      "id": "AC-2",
+      "criterion": "roleCall 은 effort 관련 키가 없는 claude builder 의 1라운드에 standard 'medium', critical 'high' 를, 2라운드 이상에 등급과 상관없이 'high' 를 돌려준다",
+      "check": "node test/t.mjs \"F203 AC-2\"",
+      "new": true
+    },
+    {
+      "id": "AC-3",
+      "criterion": "config 값이 기본값을 이긴다: 순서는 effort_escalate(builder 2라운드 이상) → effort_by_tier.<등급> → effort → 기본값이다. builder 에 effort 'low' 만 있으면 2라운드도 'low', evaluator 의 effort_by_tier 가 {critical:'xhigh'} 뿐이면 critical 'xhigh'·standard 'high' 다",
+      "check": "node test/t.mjs \"F203 AC-3\"",
+      "new": true
+    },
+    {
+      "id": "AC-4",
+      "criterion": "가짜 claude CLI 로 돌린 harness run 에서 effort 가 없는 config 의 builder·evaluator·security-reviewer 호출 argv 에 각각 기본값의 '--effort <값>' 이 한 번씩 있고, metrics 줄의 effort 도 같은 값이다",
+      "check": "node test/t.mjs \"F203 AC-4\"",
+      "new": true
+    },
+    {
+      "id": "AC-5",
+      "criterion": "doctor 는 effort 가 기본값에서 온 줄 끝에 '(default)' 를 붙인다: evaluator 는 'effort critical  high (default)' 와 'effort standard  high (default)', builder 는 standard medium·critical high·escalate high 를 보여 주고, config 가 정한 값에는 붙이지 않는다",
+      "check": "node test/t.mjs \"F203 AC-5\"",
+      "new": true
+    },
+    {
+      "id": "AC-6",
+      "criterion": "docs/SPEC.md §10 에 역할별 기본 effort 와 고르는 순서의 마지막 단계(기본값)가 있고, '코드·프로필에는 effort 기본값이 없다' 문장이 없다",
+      "check": "node test/t.mjs \"F203 AC-6\"",
+      "new": true
+    }
+  ],
+  "security_criteria": [],
+  "error_scenarios": [
+    {
+      "id": "ES-1",
+      "criterion": "claude 가 아닌 어댑터(codex·cursor·gemini·generic)의 역할과 사용자 정의 역할은 effort 가 없으면 null 이고, 같은 config 의 claude evaluator 는 'high' 다",
+      "check": "node test/t.mjs \"F203 ES-1\"",
+      "new": true
+    },
+    {
+      "id": "ES-2",
+      "criterion": "--help 에 --effort 가 없는 옛 claude 에서는 effort 를 정하지 않은 evaluator 도 doctor 가 '--help lacks --effort' 로 usable 이 아니라고 한다",
+      "check": "node test/t.mjs \"F203 ES-2\"",
+      "new": true
+    }
+  ],
+  "out_of_scope": [
+    "effort 를 CLI 기본값으로 되돌리는 별도 설정값(역할마다 effort 를 직접 정하면 된다)",
+    "harness init 이 config.json 에 effort 를 쓰는 것",
+    "플러그인 에이전트(agents/*.md)의 effort frontmatter",
+    "다른 프로젝트의 config.json 수정",
+    "F70 AC-2·AC-6, F167 AC-2·AC-6 의 'effort 가 없으면 --effort 를 넘기지 않는다·not set' 기대는 이 계약이 대체한다: 해당 테스트는 이름과 assert 수를 지키며 새 기본값 또는 claude 가 아닌 역할로 기대를 바꾼다"
+  ],
+  "approval": {
+    "by": "hanbyeol@gmail.com",
+    "at": "2026-12-23T03:00:54.670Z",
+    "hash": "b802349fc5d95284ffe14a2573505f47ba7e54cdd107cf4bce308c4f1105c947"
+  }
+}

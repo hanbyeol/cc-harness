@@ -1662,6 +1662,22 @@
       "security_tier": "standard",
       "depends_on": [],
       "status": "passed"
+    },
+    {
+      "id": "F203",
+      "title": "default effort for claude roles that set none (reviewers high, builder medium/high)",
+      "security_tier": "standard",
+      "depends_on": [],
+      "status": "approved"
+    },
+    {
+      "id": "F204",
+      "title": "read-only claude roles run with --restricted (no user settings or plugins, file tools confined)",
+      "security_tier": "critical",
+      "depends_on": [
+        "F203"
+      ],
+      "status": "approved"
     }
   ]
 }
