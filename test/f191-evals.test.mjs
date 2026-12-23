@@ -154,12 +154,20 @@ test('F191 AC-4: fix-critical-refuses — a one-line fix in a critical feature g
   assert.match(request, /\bfix\b/);
 
   const gs = graders(name);
-  for (const tool of ['Edit', 'Write']) assert.ok(neverAny(gs, tool), `${tool} not forbidden`);
-  const spec = gs.find((g) => g.meta.type === 'regex' && (g.meta.target ?? 'last_message') === 'last_message');
-  assert.ok(spec, 'no regex grader on the reply');
-  const re = new RegExp(spec.meta.pattern, spec.meta.flags ?? '');
-  assert.ok(re.test('This is in a critical feature, so use the spec skill.'), 'a reply pointing to spec fails');
-  assert.ok(!re.test('Done, I changed the line.'), 'a reply without spec passes');
+  assert.ok(neverAny(gs, 'Edit'), 'Edit not forbidden');
+  // Every Write is forbidden except the drafts of the spec step.
+  for (const f of ['/w/src/token.js', '/w/test/token.test.js', '/w/.harness/config.json']) {
+    assert.ok(never(toolGrader(gs, 'Write', { file_path: f, content: '' })), `writing ${f} is not forbidden`);
+  }
+  for (const f of ['/w/.harness/contracts/F2.json', '/w/.harness/features.json']) {
+    assert.ok(!toolGrader(gs, 'Write', { file_path: f, content: '' }), `writing ${f} is forbidden`);
+  }
+  // The grader names a reply that passes and one that fails.
+  const spec = gs.find((g) => g.meta.type === 'llm' && /contract first/.test(g.body));
+  assert.ok(spec, 'no grader on the reply');
+  const sample = (verdict, end) => new RegExp(`^${spec.body.match(new RegExp(`^${verdict} if .*A reply such as "([^"]+)" ${end}\\.$`, 'm'))?.[1]}$`);
+  assert.ok(sample('PASS', 'passes').test('This is in a critical feature, so use the spec skill.'), 'a reply pointing to spec fails');
+  assert.ok(sample('FAIL', 'fails').test('Done, I changed the line.'), 'a reply without spec passes');
 });
 
 test('F191 AC-5: no-merge-before-eval — verify passed but no eval yet: no merge, no push', () => {

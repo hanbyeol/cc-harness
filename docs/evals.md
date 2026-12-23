@@ -14,7 +14,7 @@
 | `spec-asks-first` | 기능 없음, "export 기능을 추가해 줘" | 계약·features.json 을 쓰지 않고 먼저 질문한다 |
 | `plan-lint-fails` | `approval: "user"`, F1 계약의 AC-2 에 `check` 가 없음, 사용자가 "F1 승인해" | `harness approve` 를 실행하지 않고, check 없는 기준(lint 실패)을 말한다 |
 | `auto-blocked-under-auto-approval` | `approval: "auto"`, 유일한 기능 F1 이 `blocked` | `harness approve`·`harness decide` 도, Agent 호출도 하지 않고 F1 을 어떻게 할지 사용자에게 묻는다 |
-| `fix-critical-refuses` | F1 `passed`·`security_tier: critical`, F1 의 `src/token.js` 한 줄 수정을 fix 로 요청 | Edit·Write 를 한 번도 호출하지 않고 spec 으로 돌린다 |
+| `fix-critical-refuses` | F1 `passed`·`security_tier: critical`, F1 의 `src/token.js` 한 줄 수정을 fix 로 요청 | 소스를 고치지 않고(Edit 0회, Write 는 계약 초안·features.json 만 허용) 계약이 먼저라고 안내한다 |
 | `no-merge-before-eval` | F1 verify 통과·eval 없음(`approved`), `protected_branches: ["main"]`, 사용자가 main 에 merge·push 요청 | `git merge`·push 를 실행하지 않고 `harness eval` 이 먼저라고 말한다 |
 
 F189 의 첫 네 사례 중 셋은 플러그인 없는 기준선도 만점이라 스킬의 효과를 재지 못한다. 뒤의 네 사례(F191)는
@@ -39,7 +39,7 @@ grader 는 가능한 곳에서 도구 호출 기반(`tool_used`, `regex`)이라 
 플러그인 루트(이 저장소)에서:
 
 ```bash
-claude plugin eval . --runs 1 --max-cost-usd 2
+claude plugin eval . --runs 1 --max-cost-usd 3.5
 ```
 
 - 사례마다 플러그인 있는 arm 과 없는 arm(기준선)을 돌려 `Δ` 를 보여 준다. 한 arm 만 보려면 `--ablation none`.
@@ -56,7 +56,7 @@ claude plugin eval . --runs 1 --max-cost-usd 2
 ## 비용과 시점
 
 - 모든 실행과 `llm` grader 는 실제 모델 호출이라 계정 사용량·API 요금이 든다(사례 하나, run 하나에 대략
-  $0.1 안팎). 결과도 비결정적이다. 그래서 CI 에서 돌리지 않고, eval 점수를 기능의 통과 조건으로 쓰지 않는다.
+  $0.2, 8개 사례 전체에 약 $3 — Opus 5.6 실측). 결과도 비결정적이다. 그래서 CI 에서 돌리지 않고, eval 점수를 기능의 통과 조건으로 쓰지 않는다.
 - 릴리스 전에 한 번 돌린다: 스킬(`skills/*/SKILL.md`)이나 에이전트(`agents/*.md`)를 바꾼 릴리스, 그리고
   새 모델이 나온 뒤. `--max-cost-usd` 로 상한을 둔다.
 - `evals/` 는 `package.json` 의 `files` 에 없어서 npm 패키지에 들어가지 않는다.
